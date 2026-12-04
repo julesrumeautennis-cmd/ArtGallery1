@@ -1,0 +1,333 @@
+{
+  "panels": [
+    {
+      "id": "30a",
+      "title": "Two violet birds",
+      "titleEn": "Two violet birds",
+      "titleKind": "descriptive",
+      "artist": "Juan Pablo Garza",
+      "photo": "/installation/30a.webp",
+      "model": "/installation/30a.glb",
+      "year": null,
+      "material": null,
+      "dimensions": null,
+      "widthM": 0.27,
+      "heightM": 0.212,
+      "depthM": 0.027,
+      "scaleBasis": "Estimated against the neighbouring documented work in installation view 29.",
+      "placement": {
+        "exhibitionOrder": 3,
+        "wall": "22-20",
+        "centerHeightM": 0.86
+      },
+      "sourceViews": [
+        29,
+        30
+      ],
+      "photoSourceView": 29,
+      "nativeDetailPx": [
+        293,
+        248
+      ],
+      "source": "https://andrewrafacz.com/exhibitions/juan-pablo-garza-2/"
+    },
+    {
+      "id": "30b",
+      "title": "Two rabbits",
+      "titleEn": "Two rabbits",
+      "titleKind": "descriptive",
+      "artist": "Juan Pablo Garza",
+      "photo": "/installation/30b.webp",
+      "model": "/installation/30b.glb",
+      "year": null,
+      "material": null,
+      "dimensions": null,
+      "widthM": 0.27,
+      "heightM": 0.212,
+      "depthM": 0.027,
+      "scaleBasis": "Estimated against the neighbouring documented work in installation view 29.",
+      "placement": {
+        "exhibitionOrder": 7,
+        "wall": "19-17",
+        "centerHeightM": 0.86
+      },
+      "sourceViews": [
+        29,
+        30,
+        1
+      ],
+      "photoSourceView": 29,
+      "nativeDetailPx": [
+        213,
+        248
+      ],
+      "source": "https://andrewrafacz.com/exhibitions/juan-pablo-garza-2/"
+    },
+    {
+      "id": "30c",
+      "title": "Two armadillos",
+      "titleEn": "Two armadillos",
+      "titleKind": "descriptive",
+      "artist": "Juan Pablo Garza",
+      "photo": "/installation/30c.webp",
+      "model": "/installation/30c.glb",
+      "year": null,
+      "material": null,
+      "dimensions": null,
+      "widthM": 0.27,
+      "heightM": 0.212,
+      "depthM": 0.027,
+      "scaleBasis": "Estimated against the neighbouring documented work in installation view 29.",
+      "placement": {
+        "exhibitionOrder": 4,
+        "wall": "22-20",
+        "centerHeightM": 0.86
+      },
+      "sourceViews": [
+        29,
+        30
+      ],
+      "photoSourceView": 29,
+      "nativeDetailPx": [
+        282,
+        246
+      ],
+      "source": "https://andrewrafacz.com/exhibitions/juan-pablo-garza-2/"
+    },
+    {
+      "id": "30d",
+      "title": "Three birds",
+      "titleEn": "Three birds",
+      "titleKind": "descriptive",
+      "artist": "Juan Pablo Garza",
+      "photo": "/installation/30d.webp",
+      "model": "/installation/30d.glb",
+      "year": null,
+      "material": null,
+      "dimensions": null,
+      "widthM": 0.27,
+      "heightM": 0.212,
+      "depthM": 0.027,
+      "scaleBasis": "Estimated against the neighbouring documented work in installation view 29.",
+      "placement": {
+        "exhibitionOrder": 6,
+        "wall": "19-17",
+        "centerHeightM": 0.86
+      },
+      "sourceViews": [
+        29,
+        30,
+        1
+      ],
+      "photoSourceView": 29,
+      "nativeDetailPx": [
+        203,
+        236
+      ],
+      "source": "https://andrewrafacz.com/exhibitions/juan-pablo-garza-2/"
+    },
+    {
+      "id": "30e",
+      "title": "Two deer",
+      "titleEn": "Two deer",
+      "titleKind": "descriptive",
+      "artist": "Juan Pablo Garza",
+      "photo": "/installation/30e.webp",
+      "model": "/installation/30e.glb",
+      "year": null,
+      "material": null,
+      "dimensions": null,
+      "widthM": 0.27,
+      "heightM": 0.212,
+      "depthM": 0.027,
+      "scaleBasis": "Estimated against the neighbouring documented work in installation view 29.",
+      "placement": {
+        "exhibitionOrder": 2,
+        "wall": "22-20",
+        "centerHeightM": 0.86
+      },
+      "sourceViews": [
+        29,
+        30
+      ],
+      "photoSourceView": 29,
+      "nativeDetailPx": [
+        314,
+        255
+      ],
+      "source": "https://andrewrafacz.com/exhibitions/juan-pablo-garza-2/"
+    },
+    {
+      "id": "30f",
+      "title": "Four spotted animals",
+      "titleEn": "Four spotted animals",
+      "titleKind": "descriptive",
+      "artist": "Juan Pablo Garza",
+      "photo": "/installation/30f.webp",
+      "model": "/installation/30f.glb",
+      "year": null,
+      "material": null,
+      "dimensions": null,
+      "widthM": 0.27,
+      "heightM": 0.212,
+      "depthM": 0.027,
+      "scaleBasis": "Estimated against the neighbouring documented work in installation view 29.",
+      "placement": {
+        "exhibitionOrder": 5,
+        "wall": "22-20",
+        "centerHeightM": 0.86
+      },
+      "sourceViews": [
+        29,
+        30
+      ],
+      "photoSourceView": 29,
+      "nativeDetailPx": [
+        276,
+        242
+      ],
+      "source": "https://andrewrafacz.com/exhibitions/juan-pablo-garza-2/"
+    },
+    {
+      "id": "30g",
+      "title": "Two bears",
+      "titleEn": "Two bears",
+      "titleKind": "descriptive",
+      "artist": "Juan Pablo Garza",
+      "photo": "/installation/30g.webp",
+      "model": "/installation/30g.glb",
+      "year": null,
+      "material": null,
+      "dimensions": null,
+      "widthM": 0.27,
+      "heightM": 0.212,
+      "depthM": 0.027,
+      "scaleBasis": "Estimated against the neighbouring documented work in installation view 29.",
+      "placement": {
+        "exhibitionOrder": 1,
+        "wall": "22-20",
+        "centerHeightM": 0.86
+      },
+      "sourceViews": [
+        29,
+        30
+      ],
+      "photoSourceView": 29,
+      "nativeDetailPx": [
+        331,
+        263
+      ],
+      "source": "https://andrewrafacz.com/exhibitions/juan-pablo-garza-2/"
+    }
+  ],
+  "murals": [
+    {
+      "texture": "/installation/mur-04-ocre.webp",
+      "anchor": "04",
+      "width": 1.0267,
+      "height": 3.7483,
+      "x": 0.1095,
+      "y": -1.1755,
+      "sourceView": 6
+    },
+    {
+      "texture": "/installation/mur-03-bleu.webp",
+      "anchor": "03",
+      "width": 0.797,
+      "height": 0.5067,
+      "x": 1.1514,
+      "y": 0.1016,
+      "sourceView": 7
+    },
+    {
+      "texture": "/installation/mur-13-corail.webp",
+      "anchor": "13",
+      "width": 1.7641,
+      "height": 1.9019,
+      "x": -0.3498,
+      "y": 1.038,
+      "sourceView": 10
+    },
+    {
+      "texture": "/installation/mur-11-peche.webp",
+      "anchor": "11",
+      "width": 1.8229,
+      "height": 4.187,
+      "x": -1.4493,
+      "y": -1.3607,
+      "sourceView": 10
+    },
+    {
+      "texture": "/installation/mur-09-aqua.webp",
+      "anchor": "09",
+      "width": 0.7438,
+      "height": 1.437,
+      "x": 1.3439,
+      "y": -2.3053,
+      "sourceView": 10
+    },
+    {
+      "texture": "/installation/mur-15-vert.webp",
+      "anchor": "15",
+      "width": 0.8815,
+      "height": 1.4063,
+      "x": -0.6417,
+      "y": -1.5623,
+      "sourceView": 16
+    },
+    {
+      "texture": "/installation/mur-17-ocre.webp",
+      "anchor": "17",
+      "width": 1.4872,
+      "height": 2.2219,
+      "x": 0.4165,
+      "y": 0.4185,
+      "sourceView": 18
+    },
+    {
+      "texture": "/installation/mur-19-aqua.webp",
+      "anchor": "19",
+      "width": 0.7206,
+      "height": 1.1365,
+      "x": 0.751,
+      "y": -0.9593,
+      "sourceView": 29
+    },
+    {
+      "texture": "/installation/mur-22-corail.webp",
+      "anchor": "22",
+      "width": 1.6307,
+      "height": 2.0878,
+      "x": -0.4085,
+      "y": 0.8877,
+      "sourceView": 29
+    },
+    {
+      "texture": "/installation/mur-23-ocre.webp",
+      "anchor": "23",
+      "width": 1.6199,
+      "height": 2.8836,
+      "x": 0.2266,
+      "y": -0.8755,
+      "sourceView": 25
+    },
+    {
+      "texture": "/installation/mur-23-vert.webp",
+      "anchor": "23",
+      "width": 1.6203,
+      "height": 0.7584,
+      "x": 0.4014,
+      "y": 2.3205,
+      "sourceView": 21
+    },
+    {
+      "texture": "/installation/mur-27-corail.webp",
+      "anchor": "27",
+      "width": 2.1695,
+      "height": 1.388,
+      "x": -0.2521,
+      "y": -1.3709,
+      "sourceView": 28
+    }
+  ]
+}

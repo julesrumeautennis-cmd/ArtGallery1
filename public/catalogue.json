@@ -1,0 +1,451 @@
+{
+  "source": "https://andrewrafacz.com/exhibitions/juan-pablo-garza-2/",
+  "works": [
+    {
+      "id": "03",
+      "title": "A change of worlds",
+      "subtitle": "An infinite unruliness, squirrels perhaps",
+      "english": "A change of worlds (An infinite unruliness, squirrels perhaps)",
+      "originalTitle": "Cambio de mundo (Una indocilidad infinita, las ardillas quizás)",
+      "year": 2026,
+      "materials": "Wood, plaster, brushes, glass, metal handles",
+      "inches": [
+        26,
+        16,
+        8
+      ],
+      "angle": 0,
+      "center": 1.53,
+      "views": [
+        "07",
+        "01",
+        "02"
+      ],
+      "alt": "A pale green oval edged in pink, with brushes and metal handles projecting from its surface.",
+      "sourcePhoto": "https://andrewrafacz.com/wp-content/uploads/DSC0398-1365x2048.jpg"
+    },
+    {
+      "id": "04",
+      "title": "I’ll write to you this afternoon",
+      "subtitle": "I’ll be sending you the original",
+      "english": "I’ll write to you this afternoon (I’ll be sending you the original)",
+      "originalTitle": "Te escribo esta tarde (Te envío el original)",
+      "year": 2026,
+      "materials": null,
+      "inches": null,
+      "angle": 0.245,
+      "center": 1.8,
+      "views": [
+        "05",
+        "06",
+        "07"
+      ],
+      "alt": "A narrow upright form with a row of light-colored discs, a yellow element and a dark curve.",
+      "sourcePhoto": "https://andrewrafacz.com/wp-content/uploads/DSC0452-1366x2048.jpg"
+    },
+    {
+      "id": "08",
+      "title": "Capable of winding up the ascents",
+      "subtitle": "The first goodbyes",
+      "english": "Capable of winding up the ascents (The first goodbyes)",
+      "originalTitle": "Capaz de darle cuerda a las subidas (Los primeros adioses)",
+      "year": 2026,
+      "materials": "Wood, acrylic, epoxy resin, plastic, fabric, faux fur",
+      "inches": [
+        62,
+        31,
+        7
+      ],
+      "angle": 0.535,
+      "center": 1.5,
+      "views": [
+        "10",
+        "07"
+      ],
+      "alt": "Two speckled branches meet in a Y. Colored discs dot their surface.",
+      "sourcePhoto": "https://andrewrafacz.com/wp-content/uploads/DSC0492-1365x2048.jpg"
+    },
+    {
+      "id": "09",
+      "title": "Opaque and sorrowful",
+      "subtitle": "The fall as a resource",
+      "english": "Opaque and sorrowful (The fall as a resource)",
+      "originalTitle": "Opaco y apenado (La caída como recurso)",
+      "year": 2023,
+      "materials": "Resin, wood, acrylic, brush, metal wire, cork",
+      "inches": [
+        21,
+        10,
+        7
+      ],
+      "angle": 0.865,
+      "center": 1.64,
+      "views": [
+        "10"
+      ],
+      "alt": "A lumpy gray form sits atop a brown stem with a brush at the tip.",
+      "sourcePhoto": "https://andrewrafacz.com/wp-content/uploads/MG_1348-1-1365x2048.jpg"
+    },
+    {
+      "id": "11",
+      "title": "A dowry of foam",
+      "subtitle": "Enough to clothe us all",
+      "english": "A dowry of foam (Enough to clothe us all)",
+      "originalTitle": "Dote espumoso (con esto nos vestimos todos)",
+      "year": 2026,
+      "materials": "Wood, acrylic, sand, plastic, stone rubble",
+      "inches": [
+        16,
+        11,
+        5
+      ],
+      "angle": 1.1,
+      "center": 1.36,
+      "views": [
+        "12",
+        "10"
+      ],
+      "alt": "Rods and small stone-colored shapes form an open rectangular lattice.",
+      "sourcePhoto": "https://andrewrafacz.com/wp-content/uploads/DSC0483-1366x2048.jpg"
+    },
+    {
+      "id": "13",
+      "title": "A profound accident",
+      "subtitle": "Sometimes two are one",
+      "english": "A profound accident (Sometimes two are one)",
+      "originalTitle": "Un accidente profundo (A veces dos son uno)",
+      "year": 2026,
+      "materials": "Resin, acrylic, wood, fabric, cast iron hands, cork, sand, cement",
+      "inches": [
+        23,
+        12,
+        15
+      ],
+      "angle": 1.4,
+      "center": 0.98,
+      "views": [
+        "10"
+      ],
+      "alt": "A vertical cluster of rounded, colorful shapes trails yellow fibers.",
+      "sourcePhoto": "https://andrewrafacz.com/wp-content/uploads/DSC0501-1365x2048.jpg"
+    },
+    {
+      "id": "14",
+      "title": "Another soaked omen",
+      "subtitle": "Vegetable escort",
+      "english": "Another soaked omen (Vegetable escort)",
+      "originalTitle": "Otro augurio remojado (Escolta vegetal)",
+      "year": 2024,
+      "materials": "Wood, acrylic, epoxy resin, cast iron, plaster, stuffed animal limbs",
+      "inches": [
+        40,
+        12,
+        11
+      ],
+      "angle": 1.7,
+      "center": 1.56,
+      "views": [
+        "10"
+      ],
+      "alt": "A pink loop rises above a reddish structure with two padded feet.",
+      "sourcePhoto": "https://andrewrafacz.com/wp-content/uploads/MG_1885-1365x2048.jpg"
+    },
+    {
+      "id": "15",
+      "title": "Concentration on the avenue",
+      "subtitle": "To be chosen",
+      "english": "Concentration on the avenue (To be chosen)",
+      "originalTitle": "Concentración en la avenida (Ser elegido)",
+      "year": 2026,
+      "materials": "Wood, fabric, plaster, acrylic, resin, dried fruit shell, metal, feathers, stones, ropes, found objects",
+      "inches": [
+        25,
+        26,
+        5
+      ],
+      "angle": 2.18,
+      "center": 1.55,
+      "views": [
+        "16",
+        "01"
+      ],
+      "alt": "An irregular pink disc dotted with small objects, pieces of fabric and stems.",
+      "sourcePhoto": "https://andrewrafacz.com/wp-content/uploads/DSC0385-1365x2048.jpg"
+    },
+    {
+      "id": "17",
+      "title": "Each day I plunge him into the well",
+      "subtitle": "He is cunning; he finds a way to mingle his breath with ours",
+      "english": "Each day I plunge him into the well (He is cunning; he finds a way to mingle his breath with ours)",
+      "originalTitle": "Cada dia lo hundo en el pozo (Es astuto, logra mezclar su respiración con la nuestra)",
+      "year": 2026,
+      "materials": "Wood, fabric, cast iron, acrylic, resin, plaster",
+      "inches": [
+        20,
+        10,
+        5
+      ],
+      "angle": 2.67,
+      "center": 2.0,
+      "views": [
+        "18",
+        "29"
+      ],
+      "alt": "An upright construction of dark slats, small pink forms and an ochre disc.",
+      "sourcePhoto": "https://andrewrafacz.com/wp-content/uploads/DSC0445-1365x2048.jpg"
+    },
+    {
+      "id": "19",
+      "title": "Austere celebration",
+      "subtitle": "The holy disobedience",
+      "english": "Austere celebration (The holy disobedience)",
+      "originalTitle": "Fiesta austera (La santa desobediencia)",
+      "year": 2026,
+      "materials": "Fabric, acrylic, resin, wood, stones, cast iron, cane, pin, synthetic hair, sponge",
+      "inches": [
+        43,
+        19,
+        6
+      ],
+      "angle": 2.99,
+      "center": 1.41,
+      "views": [
+        "29"
+      ],
+      "alt": "An irregular upright silhouette with speckled surfaces, bright flecks and dangling pieces.",
+      "sourcePhoto": "https://andrewrafacz.com/wp-content/uploads/DSC0404-1365x2048.jpg"
+    },
+    {
+      "id": "20",
+      "title": "The stones bend",
+      "subtitle": "Editorial note",
+      "english": "The stones bend (Editorial note)",
+      "originalTitle": "Se doblan las piedras (Nota editorial)",
+      "year": 2026,
+      "materials": "Wood, acrylic, sand, plastic, stone rubble",
+      "inches": [
+        41,
+        6,
+        3
+      ],
+      "angle": 4.0,
+      "center": 1.08,
+      "views": [
+        "29"
+      ],
+      "alt": "A long, narrow assemblage of pale fragments tapers to a point.",
+      "sourcePhoto": "https://andrewrafacz.com/wp-content/uploads/DSC0475-1365x2048.jpg"
+    },
+    {
+      "id": "22",
+      "title": "Lovely Manolo",
+      "subtitle": "A mustache that once was nature",
+      "english": "Lovely Manolo (A mustache that once was nature)",
+      "originalTitle": "Tan bello Manolo (Un bigote que fue naturaleza)",
+      "year": 2026,
+      "materials": "Acrylic and fabric on canvas",
+      "inches": [
+        22,
+        16
+      ],
+      "angle": 4.28,
+      "center": 1.77,
+      "views": [
+        "29"
+      ],
+      "alt": "A textured blue-green rectangle framed by a dark border.",
+      "sourcePhoto": "https://andrewrafacz.com/wp-content/uploads/DSC0378-1365x2048.jpg"
+    },
+    {
+      "id": "23",
+      "title": "Self-portrait",
+      "subtitle": "The mouth as a tool",
+      "english": "Self-portrait (The mouth as a tool)",
+      "originalTitle": "Autorretrato (La boca como herramienta)",
+      "year": 2026,
+      "materials": "Felt, acrylic, acrylic medium, cherry pits",
+      "inches": [
+        20,
+        11
+      ],
+      "angle": 4.82,
+      "center": 1.35,
+      "views": [
+        "24",
+        "25",
+        "21"
+      ],
+      "alt": "Uneven strips of pale green felt form an open grid.",
+      "sourcePhoto": "https://andrewrafacz.com/wp-content/uploads/DSC0470-1365x2048.jpg"
+    },
+    {
+      "id": "26",
+      "title": "The psychic function of this tapestry of sorts",
+      "subtitle": "Time hesitates",
+      "english": "The psychic function of this tapestry of sorts (Time hesitates)",
+      "originalTitle": "La función psíquica de esta suerte de tapicería (El tiempo duda)",
+      "year": 2026,
+      "materials": "Wood, synthetic fiber, faux fur, plaster, cast iron, animal bones",
+      "inches": [
+        36,
+        38,
+        5
+      ],
+      "angle": 5.27,
+      "center": 1.54,
+      "views": [
+        "21"
+      ],
+      "alt": "A low, wide assemblage with a ragged outline, fibers and raised forms.",
+      "sourcePhoto": "https://andrewrafacz.com/wp-content/uploads/DSC0439-2048x1365.jpg"
+    },
+    {
+      "id": "27",
+      "title": "Paul, where is Bimbo?",
+      "subtitle": "It’s a matter of touch",
+      "english": "Paul, where is Bimbo? (It’s a matter of touch)",
+      "originalTitle": "Paul, ¿Dónde está Bimbo? (Es cosa de ir tocando)",
+      "year": 2026,
+      "materials": "Wood, tiles, acrylic, resin, stone",
+      "inches": [
+        19,
+        12,
+        9
+      ],
+      "angle": 5.75,
+      "center": 1.52,
+      "views": [
+        "28",
+        "21"
+      ],
+      "alt": "Two pink discs stand out on a green rectangular form with a green shape projecting from the top.",
+      "sourcePhoto": "https://andrewrafacz.com/wp-content/uploads/DSC0406-1365x2048.jpg"
+    }
+  ],
+  "photographs": [
+    {
+      "id": "01",
+      "url": "https://andrewrafacz.com/wp-content/uploads/20261105_Andrew_Rafacz3416-2048x1365.jpg"
+    },
+    {
+      "id": "02",
+      "url": "https://andrewrafacz.com/wp-content/uploads/La_Puerta_Sediment_Tracks_2-2048x1365.jpg"
+    },
+    {
+      "id": "03",
+      "url": "https://andrewrafacz.com/wp-content/uploads/DSC0398-1365x2048.jpg"
+    },
+    {
+      "id": "04",
+      "url": "https://andrewrafacz.com/wp-content/uploads/DSC0452-1366x2048.jpg"
+    },
+    {
+      "id": "05",
+      "url": "https://andrewrafacz.com/wp-content/uploads/La_Puerta_Sediment_Tracks_10-1365x2048.jpg"
+    },
+    {
+      "id": "06",
+      "url": "https://andrewrafacz.com/wp-content/uploads/La_Puerta_Sediment_Tracks_9-1365x2048.jpg"
+    },
+    {
+      "id": "07",
+      "url": "https://andrewrafacz.com/wp-content/uploads/La_Puerta_Sediment_Tracks_14-1365x2048.jpg"
+    },
+    {
+      "id": "08",
+      "url": "https://andrewrafacz.com/wp-content/uploads/DSC0492-1365x2048.jpg"
+    },
+    {
+      "id": "09",
+      "url": "https://andrewrafacz.com/wp-content/uploads/MG_1348-1-1365x2048.jpg"
+    },
+    {
+      "id": "10",
+      "url": "https://andrewrafacz.com/wp-content/uploads/La_Puerta_Sediment_Tracks_3-2048x1365.jpg"
+    },
+    {
+      "id": "11",
+      "url": "https://andrewrafacz.com/wp-content/uploads/DSC0483-1366x2048.jpg"
+    },
+    {
+      "id": "12",
+      "url": "https://andrewrafacz.com/wp-content/uploads/La_Puerta_Sediment_Tracks_8-2048x1365.jpg"
+    },
+    {
+      "id": "13",
+      "url": "https://andrewrafacz.com/wp-content/uploads/DSC0501-1365x2048.jpg"
+    },
+    {
+      "id": "14",
+      "url": "https://andrewrafacz.com/wp-content/uploads/MG_1885-1365x2048.jpg"
+    },
+    {
+      "id": "15",
+      "url": "https://andrewrafacz.com/wp-content/uploads/DSC0385-1365x2048.jpg"
+    },
+    {
+      "id": "16",
+      "url": "https://andrewrafacz.com/wp-content/uploads/La_Puerta_Sediment_Tracks_13-1365x2048.jpg"
+    },
+    {
+      "id": "17",
+      "url": "https://andrewrafacz.com/wp-content/uploads/DSC0445-1365x2048.jpg"
+    },
+    {
+      "id": "18",
+      "url": "https://andrewrafacz.com/wp-content/uploads/La_Puerta_Sediment_Tracks_12-1365x2048.jpg"
+    },
+    {
+      "id": "19",
+      "url": "https://andrewrafacz.com/wp-content/uploads/DSC0404-1365x2048.jpg"
+    },
+    {
+      "id": "20",
+      "url": "https://andrewrafacz.com/wp-content/uploads/DSC0475-1365x2048.jpg"
+    },
+    {
+      "id": "21",
+      "url": "https://andrewrafacz.com/wp-content/uploads/La_Puerta_Sediment_Tracks_4-1365x2048.jpg"
+    },
+    {
+      "id": "22",
+      "url": "https://andrewrafacz.com/wp-content/uploads/DSC0378-1365x2048.jpg"
+    },
+    {
+      "id": "23",
+      "url": "https://andrewrafacz.com/wp-content/uploads/DSC0470-1365x2048.jpg"
+    },
+    {
+      "id": "24",
+      "url": "https://andrewrafacz.com/wp-content/uploads/La_Puerta_Sediment_Tracks_7-1365x2048.jpg"
+    },
+    {
+      "id": "25",
+      "url": "https://andrewrafacz.com/wp-content/uploads/La_Puerta_Sediment_Tracks_6-1365x2048.jpg"
+    },
+    {
+      "id": "26",
+      "url": "https://andrewrafacz.com/wp-content/uploads/DSC0439-2048x1365.jpg"
+    },
+    {
+      "id": "27",
+      "url": "https://andrewrafacz.com/wp-content/uploads/DSC0406-1365x2048.jpg"
+    },
+    {
+      "id": "28",
+      "url": "https://andrewrafacz.com/wp-content/uploads/La_Puerta_Sediment_Tracks_11-1365x2048.jpg"
+    },
+    {
+      "id": "29",
+      "url": "https://andrewrafacz.com/wp-content/uploads/La_Puerta_Sediment_Tracks_5-2048x1365.jpg"
+    },
+    {
+      "id": "30",
+      "url": "https://andrewrafacz.com/wp-content/uploads/JPG-Paintings.jpg"
+    },
+    {
+      "id": "31",
+      "url": "https://andrewrafacz.com/wp-content/uploads/La_Puerta_Sediment_Tracks_1-2048x1365.jpg"
+    }
+  ]
+}

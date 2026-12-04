@@ -1,0 +1,197 @@
+{
+  "03": {
+    "depth": 0.307692,
+    "depthEstimated": false,
+    "height": 1,
+    "sourceBounds": [
+      218,
+      282,
+      1121,
+      1671
+    ],
+    "splatCount": 184123,
+    "width": 0.6501079913606912
+  },
+  "04": {
+    "depth": 0.27,
+    "depthEstimated": true,
+    "height": 1,
+    "sourceBounds": [
+      404,
+      234,
+      977,
+      1861
+    ],
+    "splatCount": 92285,
+    "width": 0.3521819299323909
+  },
+  "08": {
+    "depth": 0.112903,
+    "depthEstimated": false,
+    "height": 1,
+    "sourceBounds": [
+      268,
+      197,
+      1194,
+      1839
+    ],
+    "splatCount": 67339,
+    "width": 0.5639464068209501
+  },
+  "09": {
+    "depth": 0.333333,
+    "depthEstimated": false,
+    "height": 1,
+    "sourceBounds": [
+      367,
+      489,
+      956,
+      1732
+    ],
+    "splatCount": 55101,
+    "width": 0.47385358004827033
+  },
+  "11": {
+    "depth": 0.3125,
+    "depthEstimated": false,
+    "height": 1,
+    "sourceBounds": [
+      290,
+      427,
+      1061,
+      1523
+    ],
+    "splatCount": 169629,
+    "width": 0.7034671532846716
+  },
+  "13": {
+    "depth": 0.652174,
+    "depthEstimated": false,
+    "height": 1,
+    "sourceBounds": [
+      330,
+      393,
+      1020,
+      1827
+    ],
+    "splatCount": 207165,
+    "width": 0.4811715481171548
+  },
+  "14": {
+    "depth": 0.275,
+    "depthEstimated": false,
+    "height": 1,
+    "sourceBounds": [
+      397,
+      87,
+      968,
+      1959
+    ],
+    "splatCount": 90005,
+    "width": 0.30502136752136755
+  },
+  "15": {
+    "depth": 0.2,
+    "depthEstimated": false,
+    "height": 1,
+    "sourceBounds": [
+      121,
+      368,
+      1247,
+      1494
+    ],
+    "splatCount": 156529,
+    "width": 1.0
+  },
+  "17": {
+    "depth": 0.25,
+    "depthEstimated": false,
+    "height": 1,
+    "sourceBounds": [
+      323,
+      379,
+      959,
+      1674
+    ],
+    "splatCount": 99016,
+    "width": 0.4911196911196911
+  },
+  "19": {
+    "depth": 0.139535,
+    "depthEstimated": false,
+    "height": 1,
+    "sourceBounds": [
+      261,
+      194,
+      1084,
+      1862
+    ],
+    "splatCount": 68955,
+    "width": 0.4934052757793765
+  },
+  "20": {
+    "depth": 0.073171,
+    "depthEstimated": false,
+    "height": 1,
+    "sourceBounds": [
+      582,
+      260,
+      801,
+      1774
+    ],
+    "splatCount": 19035,
+    "width": 0.14464993394980186
+  },
+  "22": {
+    "depth": 0.035,
+    "depthEstimated": true,
+    "height": 1,
+    "sourceBounds": [
+      250,
+      442,
+      1108,
+      1547
+    ],
+    "splatCount": 146354,
+    "width": 0.7764705882352941
+  },
+  "23": {
+    "depth": 0.041,
+    "depthEstimated": true,
+    "height": 1,
+    "sourceBounds": [
+      211,
+      177,
+      1061,
+      1803
+    ],
+    "splatCount": 51246,
+    "width": 0.5227552275522755
+  },
+  "26": {
+    "depth": 0.138889,
+    "depthEstimated": false,
+    "height": 1,
+    "sourceBounds": [
+      390,
+      128,
+      1602,
+      1257
+    ],
+    "splatCount": 105319,
+    "width": 1.0735163861824624
+  },
+  "27": {
+    "depth": 0.473684,
+    "depthEstimated": false,
+    "height": 1,
+    "sourceBounds": [
+      303,
+      429,
+      1110,
+      1556
+    ],
+    "splatCount": 297793,
+    "width": 0.7160603371783496
+  }
+}
