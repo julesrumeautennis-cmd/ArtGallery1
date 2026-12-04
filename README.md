@@ -24,7 +24,7 @@ The test command builds the production site, validates the photographs and 3D as
 
 ## Delivery
 
-GitHub Actions tests each branch push and each pull request against `main`. To merge, the branch must be up to date and **Build and test** must pass. After a merge, GitHub Actions tests the merged commit and attaches its preview ZIP to the run for 30 days. [Gallery CI/CD runs](https://github.com/julesrumeautennis-cmd/ArtGallery1/actions/workflows/gallery.yml)
+GitHub Actions tests each branch push and each pull request against `main`. To merge, the branch must be up to date and **Build and test** must pass. After a merge, GitHub Actions tests the merged commit and attaches its preview ZIP to the run for 30 days. To generate a fresh archive, choose **Run workflow** on `main`. [Gallery CI/CD runs](https://github.com/julesrumeautennis-cmd/ArtGallery1/actions/workflows/gallery.yml)
 
 To open a downloaded preview on macOS, extract the ZIP and open **Ouvrir Andrew Rafacz.command**. On any system with Python 3, serve the extracted files with the command below, then open the local preview link above.
 
