@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   verify:
-    name: Build and test
+    name: ${{ github.event_name == 'pull_request' && 'Build and test' || 'Verify commit' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -30,7 +30,7 @@ jobs:
       - name: Install dependencies from the lockfile
         run: npm ci
       - name: Install Chromium
-        run: npx --no-install playwright install --with-deps --only-shell chromium
+        run: npx --no-install playwright install --only-shell chromium
       - name: Build and test the production gallery
         run: npm test
       - name: Package the tested preview
