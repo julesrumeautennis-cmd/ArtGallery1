@@ -1,0 +1,20 @@
+{
+  "name": "andrew-rafacz",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 4176 --strictPort",
+    "build": "vite build",
+    "test": "npm run build && node --test tests/catalogue.test.js && playwright test",
+    "preview": "vite preview --host 127.0.0.1 --port 4176 --strictPort"
+  },
+  "dependencies": {
+    "@sparkjsdev/spark": "2.4.0",
+    "three": "0.186.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2",
+    "vite": "7.3.8"
+  }
+}
