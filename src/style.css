@@ -367,6 +367,11 @@ svg {
 .guide-touch {
   display: none;
 }
+#walk-title:not([hidden]) {
+  display: block;
+  margin: 5px auto;
+  font: 500 clamp(20px, 2.25vw, 34px) / 1.05 var(--serif);
+}
 .visit-footer:before {
   content: '';
   z-index: -1;

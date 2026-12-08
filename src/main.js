@@ -195,8 +195,9 @@ function hover(w, x, y) {
   const tag = el('pointer-label');
   tag.hidden = !w;
   if (w) {
-    tag.style.left = Math.min(innerWidth - 135, x + 15) + 'px';
-    tag.style.top = Math.min(innerHeight - 43, y + 16) + 'px';
+    if (tag.textContent !== w.title) tag.textContent = w.title;
+    tag.style.left = Math.max(8, Math.min(innerWidth - tag.offsetWidth - 8, x + 15)) + 'px';
+    tag.style.top = Math.max(8, Math.min(innerHeight - tag.offsetHeight - 8, y + 16)) + 'px';
   }
 }
 function inspectChanged(w) {
@@ -438,6 +439,11 @@ async function start() {
     visit = createVisit(el('room'), works, installation.murals ?? [], {
       onOpen: openWork,
       onHover: hover,
+      onStop(w) {
+        el('walk-title').textContent = w?.title ?? '';
+        el('walk-title').hidden = !w;
+        el('tour-title').hidden = !!w;
+      },
       onLoss: fallback,
       onInspect(w) {
         inspectChanged(w);

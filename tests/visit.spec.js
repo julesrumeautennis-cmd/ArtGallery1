@@ -57,3 +57,36 @@ test.describe('mobile photo catalogue', () => {
     await expect(page.locator('#work-photo')).toHaveAttribute('alt', /pale green oval/);
   });
 });
+
+test('each animal panel fills the centre of its arrow stop and opens its own photograph', async ({ page }) => {
+  const panels = [
+    ['30b', 'Two rabbits'], ['30d', 'Three birds'], ['30f', 'Four spotted animals'],
+    ['30c', 'Two armadillos'], ['30a', 'Two violet birds'], ['30e', 'Two deer'], ['30g', 'Two bears'],
+  ];
+  await page.goto('/#gallery');
+  await expect(page.locator('body')).toHaveClass(/scene-ready/);
+  const title = page.locator('#walk-title');
+  const next = page.locator('#walk-next');
+  const canvas = page.locator('#room');
+  await next.evaluate((button, firstTitle) => {
+    for (let i = 0; i < 22 && document.querySelector('#walk-title').textContent !== firstTitle; i++) {
+      button.click();
+    }
+  }, panels[0][1]);
+  const bounds = await canvas.boundingBox();
+  // On the former fixed-distance rail this point landed on blank plaster.
+  const clickPanel = () => canvas.click({ position: { x: bounds.width / 2, y: bounds.height * 0.32 } });
+  for (const [id, name] of panels) {
+    await expect(title).toHaveText(name);
+    await clickPanel();
+    await expect(page.getByRole('dialog', { name, exact: true })).toHaveAttribute('data-work', id);
+    await page.locator('#close-work').click();
+    await next.click();
+  }
+  await page.goto('/#relief/30b');
+  await expect(canvas).toHaveAttribute('data-inspected', '30b');
+  await page.keyboard.press('ArrowRight');
+  await expect(page.locator('#closeup-title')).toHaveText('Three birds');
+  await clickPanel();
+  await expect(page.getByRole('dialog', { name: 'Three birds', exact: true })).toHaveAttribute('data-work', '30d');
+});
