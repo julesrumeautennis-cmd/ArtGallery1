@@ -13,7 +13,8 @@
     "width": 0.6501079913606912,
     "tripo": {
       "walk": "./models/tripo/03.glb",
-      "detail": "./models/tripo/03-detail.glb"
+      "detail": "./models/tripo/03-detail.glb",
+      "yawDegrees": -90
     }
   },
   "04": {

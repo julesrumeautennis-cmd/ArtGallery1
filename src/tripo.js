@@ -4,13 +4,16 @@ import * as THREE from 'three';
 // mounts a relief by its back face and centres it horizontally at eye level.
 export async function loadMountedModel(loader, url, work, anisotropy) {
   const { scene } = await loader.loadAsync(url);
-  const bounds = new THREE.Box3().setFromObject(scene, true);
+  const facing = new THREE.Group();
+  facing.rotation.y = THREE.MathUtils.degToRad(work.tripo.yawDegrees ?? 0);
+  facing.add(scene);
+  const bounds = new THREE.Box3().setFromObject(facing, true);
   const size = bounds.getSize(new THREE.Vector3());
   const centre = bounds.getCenter(new THREE.Vector3());
   if (Math.min(size.x, size.y, size.z) <= 0 || bounds.isEmpty()) {
     throw new Error('Empty sculpture ' + work.id);
   }
-  scene.position.sub(new THREE.Vector3(centre.x, centre.y, bounds.min.z));
+  facing.position.sub(new THREE.Vector3(centre.x, centre.y, bounds.min.z));
   scene.traverse(part => {
     for (const material of [part.material].flat()) {
       if (material?.map) material.map.anisotropy = anisotropy;
@@ -19,7 +22,7 @@ export async function loadMountedModel(loader, url, work, anisotropy) {
   const mount = new THREE.Group();
   mount.name = 'Tripo ' + work.id;
   mount.scale.set(work.width / size.x, work.height / size.y, work.depth / size.z);
-  mount.add(scene);
+  mount.add(facing);
   return mount;
 }
 
