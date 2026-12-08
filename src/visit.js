@@ -77,7 +77,7 @@ export function createVisit(canvas, works, murals, { onOpen, onInspect, onHover,
   function walkGeometry() {
     walkPoint(walking, eye);
     walkPoint(walking + 0.015, target);
-    target.sub(eye).normalize().applyAxisAngle(up, -0.18).multiplyScalar(4).add(eye);
+    target.sub(eye).normalize().applyAxisAngle(up, 0.29).multiplyScalar(4).add(eye);
     target.y = lookHeight;
     if (navIndex !== null) {
       const stop = collection.byId.get(works[navIndex].id).group.position;
@@ -100,11 +100,11 @@ export function createVisit(canvas, works, murals, { onOpen, onInspect, onHover,
       (held.has('ArrowUp') || held.has('w') || held.has('z') ? 1 : 0) -
       (held.has('ArrowDown') || held.has('s') ? 1 : 0);
     if (moving && !focus) {
-      destination += dt * moving * 0.59;
+      destination += dt * moving * 0.37;
       navIndex = null;
       desiredLookHeight = 1.42;
     }
-    walking += (destination - walking) * blend(9, dt);
+    walking += (destination - walking) * blend(5, dt);
     lookHeight += (desiredLookHeight - lookHeight) * blend(7, dt);
     smoothPointer.x += (pointer.x - smoothPointer.x) * blend(9, dt);
     smoothPointer.y += (pointer.y - smoothPointer.y) * blend(9, dt);
@@ -140,7 +140,7 @@ export function createVisit(canvas, works, murals, { onOpen, onInspect, onHover,
     renderer.setPixelRatio(Math.min(devicePixelRatio || 1, innerWidth < 700 ? 1.6 : 1.75));
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
-    camera.fov = camera.aspect < 0.86 ? 64 : 54;
+    camera.fov = camera.aspect < 0.86 ? 70 : 60;
     camera.updateProjectionMatrix();
     lastPriority = -10;
     invalidate();
@@ -235,7 +235,7 @@ export function createVisit(canvas, works, murals, { onOpen, onInspect, onHover,
     onHover(hover, x, y);
   }
   function pan(delta) {
-    destination += delta;
+    destination = walking + clamp(destination - walking + delta, -0.27, 0.27);
     navIndex = null;
     desiredLookHeight = 1.42;
     invalidate();
@@ -251,7 +251,7 @@ export function createVisit(canvas, works, murals, { onOpen, onInspect, onHover,
         orbitYaw = clamp(orbitYaw + d * 0.002, -1.12, 1.12);
         invalidate();
       } else {
-        pan(clamp(d, -320, 320) * 0.00086);
+        pan(clamp(d, -160, 160) * 0.00043);
         clearHover();
         needsHover = true;
       }
@@ -277,7 +277,7 @@ export function createVisit(canvas, works, murals, { onOpen, onInspect, onHover,
           orbitYaw = clamp(orbitYaw - dx * 0.008, -1.12, 1.12);
           orbitPitch = clamp(orbitPitch + dy * 0.004, -0.29, 0.29);
           invalidate();
-        } else pan(-(Math.abs(dx) > Math.abs(dy) ? dx : dy) * 0.0024);
+        } else pan(-(Math.abs(dx) > Math.abs(dy) ? dx : dy) * 0.0014);
       }
       grip.lastX = e.clientX;
       grip.lastY = e.clientY;
