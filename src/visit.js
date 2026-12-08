@@ -1,14 +1,16 @@
 import * as THREE from 'three';
-import { makeArchitecture, walkPoint } from './architecture.js';
+import { makeArchitecture } from './architecture.js';
+import { hangInOrder, nearestLap, walkPoint } from './layout.js';
 import { installWorks } from './artworks.js';
 
-const wrap = (x) => Math.atan2(Math.sin(x), Math.cos(x));
+const entrance = -0.28;
 const clamp = THREE.MathUtils.clamp;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const blend = (speed, dt) => (reduced ? 1 : 1 - Math.exp(-speed * dt));
 const up = new THREE.Vector3(0, 1, 0);
 
-export function createVisit(canvas, works, murals, { onOpen, onInspect, onHover, onReady, onLoss }) {
+export function createVisit(canvas, catalogue, murals, { onOpen, onInspect, onStop, onHover, onReady, onLoss }) {
+  const works = hangInOrder(catalogue);
   const renderer = new THREE.WebGLRenderer({
     canvas,
     antialias: devicePixelRatio < 1.3,
@@ -19,7 +21,7 @@ export function createVisit(canvas, works, murals, { onOpen, onInspect, onHover,
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   const scene = new THREE.Scene(),
     camera = new THREE.PerspectiveCamera(54, 1, 0.025, 42);
-  const solids = makeArchitecture(scene, works, new THREE.TextureLoader(), invalidate);
+  const solids = makeArchitecture(scene, new THREE.TextureLoader(), invalidate);
   const collection = installWorks(scene, works, murals, renderer, invalidate);
   const cast = new THREE.Raycaster(),
     pointerNDC = new THREE.Vector2();
@@ -30,10 +32,7 @@ export function createVisit(canvas, works, murals, { onOpen, onInspect, onHover,
   const pointer = { x: 0, y: 0 },
     smoothPointer = { x: 0, y: 0 },
     held = new Set();
-  let walking = -0.44,
-    destination = walking,
-    lookHeight = 1.42,
-    desiredLookHeight = lookHeight;
+  let walking = entrance, destination = walking;
   let focus = null,
     visible = true,
     paused = false,
@@ -52,41 +51,39 @@ export function createVisit(canvas, works, murals, { onOpen, onInspect, onHover,
   let lastCursor = null,
     needsHover = false;
 
-  function ahead() {
-    return camera.aspect < 0.86 ? 0.89 : 0.965;
-  }
-  function closeGeometry(work) {
-    const group = collection.byId.get(work.id).group;
-    const halfFov = Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5));
-    const distance = Math.max(
-      0.39,
-      work.height / (2 * halfFov * 0.65),
-      work.width / (2 * halfFov * camera.aspect * 0.74),
+  function frameWork(work, inspectMode) {
+    const { group, lift } = collection.byId.get(work.id);
+    const yaw = inspectMode ? clamp(orbitYaw + smoothPointer.x * 0.18, -1.12, 1.12) : 0;
+    const pitch = inspectMode ? clamp(orbitPitch - smoothPointer.y * 0.10, -0.33, 0.33) : 0;
+    const sy = Math.sin(yaw), cy = Math.cos(yaw), sp = Math.sin(pitch), cp = Math.cos(pitch);
+    const { width: w, height: h, depth: d } = work;
+    // Project the full relief bounds onto the camera's right, up and depth axes.
+    // Both the arrow stops and the inspection route frame the actual selected mount.
+    const width = Math.abs(cy) * w + Math.abs(sy) * d;
+    const height = Math.abs(sy * sp) * w + cp * h + Math.abs(cy * sp) * d;
+    const depth = Math.abs(sy * cp) * w + Math.abs(sp) * h + cy * cp * d;
+    const tan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+    const distance = depth / 2 + Math.max(
+      width / (2 * tan * camera.aspect * (inspectMode ? 0.84 : 0.78)),
+      height / (2 * tan * (inspectMode ? 0.74 : 0.62)),
     );
-    const yaw = clamp(orbitYaw + smoothPointer.x * 0.29, -1.12, 1.12);
-    const pitch = clamp(orbitPitch - smoothPointer.y * 0.12, -0.33, 0.33);
-    target.set(0, 0, work.depth * 0.44).applyMatrix4(group.matrixWorld);
-    eye
-      .set(
-        Math.sin(yaw) * distance * Math.cos(pitch),
-        Math.sin(pitch) * distance,
-        work.depth * 0.56 + Math.cos(yaw) * distance * Math.cos(pitch),
-      )
-      .applyMatrix4(group.matrixWorld);
+    target.set(0, 0, lift + d / 2);
+    eye.set(sy * cp, sp, cy * cp).multiplyScalar(distance).add(target);
+    target.applyMatrix4(group.matrixWorld);
+    eye.applyMatrix4(group.matrixWorld);
   }
   function walkGeometry() {
     walkPoint(walking, eye);
-    walkPoint(walking + 0.015, target);
-    target.sub(eye).normalize().applyAxisAngle(up, 0.29).multiplyScalar(4).add(eye);
-    target.y = lookHeight;
-    if (navIndex !== null) {
-      const stop = collection.byId.get(works[navIndex].id).group.position;
-      target.x = stop.x;
-      target.z = stop.z;
-    }
-    target.sub(eye).applyAxisAngle(up, -smoothPointer.x * (camera.aspect < 0.86 ? 0.2 : 0.35));
-    target.y -= smoothPointer.y * 0.24 * target.length();
+    walkPoint(walking + 0.003, target);
+    const yaw = 0.115 - smoothPointer.x * (camera.aspect < 0.86 ? 0.12 : 0.18);
+    target.sub(eye).normalize().applyAxisAngle(up, yaw);
+    target.y = -0.025 - smoothPointer.y * 0.17;
     target.add(eye);
+  }
+  function resumeWalk() {
+    if (navIndex === null) return;
+    navIndex = null;
+    onStop(null);
   }
   function invalidate() {
     if (visible && !paused && !af) af = requestAnimationFrame(render);
@@ -101,14 +98,14 @@ export function createVisit(canvas, works, murals, { onOpen, onInspect, onHover,
       (held.has('ArrowDown') || held.has('s') ? 1 : 0);
     if (moving && !focus) {
       destination += dt * moving * 0.37;
-      navIndex = null;
-      desiredLookHeight = 1.42;
+      resumeWalk();
     }
     walking += (destination - walking) * blend(5, dt);
-    lookHeight += (desiredLookHeight - lookHeight) * blend(7, dt);
+    collection.placeAround(walking);
     smoothPointer.x += (pointer.x - smoothPointer.x) * blend(9, dt);
     smoothPointer.y += (pointer.y - smoothPointer.y) * blend(9, dt);
-    if (focus) closeGeometry(focus);
+    if (focus) frameWork(focus, true);
+    else if (navIndex !== null) frameWork(works[navIndex], false);
     else walkGeometry();
     matrix.lookAt(eye, target, up);
     goalQ.setFromRotationMatrix(matrix);
@@ -118,7 +115,7 @@ export function createVisit(canvas, works, murals, { onOpen, onInspect, onHover,
     camera.updateMatrixWorld();
     first = false;
     if (time - lastPriority > 160 || lastPriority < 0) {
-      collection.prioritize(camera, focus?.id);
+      collection.prioritize(camera, focus?.id ?? works[navIndex]?.id);
       lastPriority = time;
     }
     renderer.render(scene, camera);
@@ -128,7 +125,6 @@ export function createVisit(canvas, works, murals, { onOpen, onInspect, onHover,
     }
     const settled =
       Math.abs(destination - walking) < 0.00007 &&
-      Math.abs(desiredLookHeight - lookHeight) < 0.0004 &&
       Math.abs(pointer.x - smoothPointer.x) + Math.abs(pointer.y - smoothPointer.y) < 0.0004 &&
       camera.position.distanceToSquared(eye) < 0.000001 &&
       camera.quaternion.angleTo(goalQ) < 0.0005;
@@ -140,36 +136,39 @@ export function createVisit(canvas, works, murals, { onOpen, onInspect, onHover,
     renderer.setPixelRatio(Math.min(devicePixelRatio || 1, innerWidth < 700 ? 1.6 : 1.75));
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
-    camera.fov = camera.aspect < 0.86 ? 70 : 60;
+    camera.fov = camera.aspect < 0.86 ? 72 : 62;
     camera.updateProjectionMatrix();
     lastPriority = -10;
     invalidate();
   }
   function nearest() {
-    const angle = destination + ahead();
-    return works.reduce(
-      (best, w) => (Math.abs(wrap(w.angle - angle)) < Math.abs(wrap(best.angle - angle)) ? w : best),
-      works[0],
-    );
+    const angle = destination + 0.68;
+    const gap = w => Math.abs(nearestLap(w.angle, angle) - angle);
+    return works.reduce((best, w) => gap(w) < gap(best) ? w : best, works[0]);
   }
   function step(direction) {
     if (focus) {
       inspect(works[(works.indexOf(focus) + direction + works.length) % works.length]);
       return;
     }
+    const reference = navIndex === null ? destination + 0.68 : destination;
     const index = navIndex ?? works.indexOf(nearest());
     navIndex = (index + direction + works.length) % works.length;
     const work = works[navIndex];
-    const viewingAngle = work.angle - 0.22;
-    destination += wrap(viewingAngle - destination);
-    desiredLookHeight = work.center;
+    destination = nearestLap(work.angle, reference);
+    onStop(work);
     pointer.x = 0;
     pointer.y = 0;
     clearHover();
     invalidate();
   }
-  function inspect(work) {
-    if (!focus) originalWalk = { walking, destination, desiredLookHeight, navIndex };
+  function inspect(item) {
+    const work = collection.byId.get(item.id).work;
+    if (!focus) {
+      originalWalk = { walking, destination, navIndex };
+      first = true;
+    }
+    walking = destination = collection.byId.get(work.id).angle;
     focus = work;
     orbitYaw = orbitPitch = 0;
     pointer.x = pointer.y = 0;
@@ -185,7 +184,8 @@ export function createVisit(canvas, works, murals, { onOpen, onInspect, onHover,
     focus = null;
     orbitYaw = orbitPitch = 0;
     if (originalWalk) {
-      ({ walking, destination, desiredLookHeight, navIndex } = originalWalk);
+      ({ walking, destination, navIndex } = originalWalk);
+      first = true;
       originalWalk = null;
     }
     pointer.x = pointer.y = 0;
@@ -196,16 +196,15 @@ export function createVisit(canvas, works, murals, { onOpen, onInspect, onHover,
   }
   function home() {
     leave();
-    walking = destination = -0.44;
-    desiredLookHeight = lookHeight = 1.42;
+    walking = destination = entrance;
     pointer.x = pointer.y = 0;
-    navIndex = null;
+    resumeWalk();
     first = true;
     lastPriority = -10;
     invalidate();
   }
   function selectCurrent() {
-    onOpen(focus ?? hover ?? (navIndex === null ? nearest() : works[navIndex]));
+    onOpen(focus ?? works[navIndex] ?? hover ?? nearest());
   }
   function pick(x, y) {
     const rect = canvas.getBoundingClientRect();
@@ -236,8 +235,7 @@ export function createVisit(canvas, works, murals, { onOpen, onInspect, onHover,
   }
   function pan(delta) {
     destination = walking + clamp(destination - walking + delta, -0.27, 0.27);
-    navIndex = null;
-    desiredLookHeight = 1.42;
+    resumeWalk();
     invalidate();
   }
   canvas.addEventListener(
@@ -261,7 +259,7 @@ export function createVisit(canvas, works, murals, { onOpen, onInspect, onHover,
   canvas.addEventListener('pointerdown', (e) => {
     if (e.button !== 0 || grip) return;
     canvas.focus({ preventScroll: true });
-    grip = { id: e.pointerId, x: e.clientX, y: e.clientY, lastX: e.clientX, lastY: e.clientY };
+    grip = { work: pick(e.clientX, e.clientY), id: e.pointerId, x: e.clientX, y: e.clientY, lastX: e.clientX, lastY: e.clientY };
     dragged = false;
     canvas.setPointerCapture(e.pointerId);
     clearHover();
@@ -293,11 +291,11 @@ export function createVisit(canvas, works, murals, { onOpen, onInspect, onHover,
   });
   function endPointer(e, open) {
     if (!grip || grip.id !== e.pointerId) return;
+    const pressedWork = grip.work;
     grip = null;
     if (canvas.hasPointerCapture(e.pointerId)) canvas.releasePointerCapture(e.pointerId);
     if (open && !dragged) {
-      const work = pick(e.clientX, e.clientY);
-      if (work) onOpen(work);
+      if (pressedWork) onOpen(pressedWork);
       else if (focus) leave();
     }
     if (e.pointerType === 'touch') clearHover();

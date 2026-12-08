@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { artworkLabel, mount, wallPatch } from './architecture.js';
+import { artworkLabel } from './architecture.js';
+import { nearestLap, placeWork, plasterDepth, wallPatch } from './layout.js';
 
 function canvasOf(image, width, height) {
   const canvas = document.createElement('canvas');
@@ -166,13 +167,14 @@ export function installWorks(scene, works, murals, renderer, onChange) {
   };
 
   for (const work of works) {
-    const group = mount(work.angle, work.center);
+    const group = new THREE.Group();
+    placeWork(group, work.angle, work.center);
     const { width: w, height: h, depth: d } = work;
-    const lift = 0.004;
+    const lift = 0.004 + Math.max(plasterDepth(work.angle, -w / 2), plasterDepth(work.angle, w / 2));
     scene.add(group);
     const relief = new THREE.Group();
     group.add(relief);
-    const record = { work, group, relief, lift, status: 'idle', last: 0, mask: null };
+    const record = { work, group, relief, lift, angle: work.angle, status: 'idle', last: 0, mask: null };
     records.push(record);
     byId.set(work.id, record);
     const pick = new THREE.Mesh(
@@ -199,7 +201,7 @@ export function installWorks(scene, works, murals, renderer, onChange) {
       record.mask = tiny.ctx.getImageData(0, 0, 64, 64).data;
       const shadow = softShadow(tex.image);
       const drop = new THREE.Mesh(
-        wallPatch(w * shadow.rx, h * shadow.ry, 0.012 + d * 0.12, -0.012 - d * 0.14, 0.003),
+        wallPatch(work.angle, w * shadow.rx, h * shadow.ry, 0.012 + d * 0.12, -0.012 - d * 0.14, 0.003),
         new THREE.MeshBasicMaterial({
           map: shadow.texture,
           opacity: work.panel ? 0.23 : 0.27,
@@ -254,7 +256,7 @@ export function installWorks(scene, works, murals, renderer, onChange) {
     tex.colorSpace = THREE.SRGBColorSpace;
     tex.anisotropy = textureLimit;
     const decal = new THREE.Mesh(
-      wallPatch(m.width * h, m.height * h, m.x * h, m.y * h, 0.0012),
+      wallPatch(rec.work.angle, m.width * h, m.height * h, m.x * h, m.y * h, 0.0012),
       new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false }),
     );
     rec.group.add(decal);
@@ -296,6 +298,16 @@ export function installWorks(scene, works, murals, renderer, onChange) {
       old.gaussian.dispose();
       old.gaussian = null;
       old.status = 'idle';
+    }
+  }
+  function placeAround(viewAngle) {
+    for (const rec of records) {
+      // The forward side of this interval ends behind the opaque inner wall.
+      const angle = nearestLap(rec.work.angle, viewAngle + 0.90);
+      if (angle === rec.angle) continue;
+      rec.angle = angle;
+      placeWork(rec.group, angle, rec.work.center);
+      rec.group.updateMatrixWorld(true);
     }
   }
   function prioritize(camera, focus) {
@@ -345,5 +357,5 @@ export function installWorks(scene, works, murals, renderer, onChange) {
       }
     return false;
   }
-  return { hits, byId, prioritize, visibleIntersection, ready: Promise.allSettled(pendingSurfaces) };
+  return { hits, byId, placeAround, prioritize, visibleIntersection, ready: Promise.allSettled(pendingSurfaces) };
 }
