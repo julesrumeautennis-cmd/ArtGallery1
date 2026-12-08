@@ -10,7 +10,12 @@
       1671
     ],
     "splatCount": 184123,
-    "width": 0.6501079913606912
+    "width": 0.6501079913606912,
+    "tripo": {
+      "walk": "./models/tripo/03.glb",
+      "detail": "./models/tripo/03-detail.glb",
+      "yawDegrees": -90
+    }
   },
   "04": {
     "depth": 0.27,
@@ -23,9 +28,18 @@
       1861
     ],
     "splatCount": 92285,
-    "width": 0.3521819299323909
+    "width": 0.3521819299323909,
+    "tripo": {
+      "walk": "./models/tripo/04.glb",
+      "detail": "./models/tripo/04-detail.glb",
+      "yawDegrees": -90
+    }
   },
   "08": {
+    "tripo": {
+      "walk": "./models/tripo/08.glb",
+      "detail": "./models/tripo/08-detail.glb"
+    },
     "depth": 0.112903,
     "depthEstimated": false,
     "height": 1,
@@ -49,7 +63,12 @@
       1732
     ],
     "splatCount": 55101,
-    "width": 0.47385358004827033
+    "width": 0.47385358004827033,
+    "tripo": {
+      "walk": "./models/tripo/09.glb",
+      "detail": "./models/tripo/09-detail.glb",
+      "yawDegrees": -90
+    }
   },
   "11": {
     "depth": 0.3125,

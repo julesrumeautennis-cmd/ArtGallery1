@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { loadMountedModel, releaseModel } from './tripo.js';
 import { loadWalkSurface } from './walk-surface.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { artworkLabel } from './architecture.js';
@@ -33,13 +35,14 @@ function softShadow(image) {
 
 export function installWorks(scene, works, murals, renderer, onChange) {
   const loader = new THREE.TextureLoader(),
-    gltfLoader = new GLTFLoader();
+    gltfLoader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   const records = [],
     hits = [],
     byId = new Map();
   const simplify = renderer.capabilities.getMaxAnisotropy() < 4;
   const textureLimit = Math.min(renderer.capabilities.getMaxAnisotropy(), 8);
   const pendingSurfaces = [];
+  let detailRecord = null;
   let serial = 0,
     busy = 0,
     desired = new Set(),
@@ -79,8 +82,14 @@ export function installWorks(scene, works, murals, renderer, onChange) {
     const lift = 0.004 + Math.max(plasterDepth(work.angle, -w / 2), plasterDepth(work.angle, w / 2));
     scene.add(group);
     const relief = new THREE.Group();
-    group.add(relief);
-    const record = { work, group, relief, lift, angle: work.angle, status: 'idle', last: 0, mask: null };
+    const pivot = new THREE.Group(), artwork = new THREE.Group();
+    pivot.name = 'Inspection pivot ' + work.id;
+    pivot.position.z = lift + d / 2;
+    artwork.position.z = -pivot.position.z;
+    group.add(pivot);
+    pivot.add(artwork);
+    artwork.add(relief);
+    const record = { work, group, pivot, artwork, relief, lift, angle: work.angle, status: 'idle', last: 0, mask: null };
     records.push(record);
     byId.set(work.id, record);
     const pick = new THREE.Mesh(
@@ -90,7 +99,7 @@ export function installWorks(scene, works, murals, renderer, onChange) {
     pick.position.z = lift + d * 0.63;
     pick.visible = false;
     pick.userData.work = work;
-    group.add(pick);
+    artwork.add(pick);
     hits.push(pick);
     if (!work.panel) {
       const card = artworkLabel(work, w, h);
@@ -115,6 +124,7 @@ export function installWorks(scene, works, murals, renderer, onChange) {
           depthWrite: false,
         }),
       );
+      record.drop = drop;
       drop.renderOrder = 1;
       group.add(drop);
       const face = new THREE.Mesh(
@@ -124,6 +134,7 @@ export function installWorks(scene, works, murals, renderer, onChange) {
       face.position.z = lift + d * 0.53;
       relief.add(face);
       onChange();
+      if (work.tripo) return;
       if (work.panel) {
         gltfLoader
           .loadAsync(work.model)
@@ -133,7 +144,7 @@ export function installWorks(scene, works, murals, renderer, onChange) {
               if (map) map.anisotropy = textureLimit;
             });
             gltf.scene.position.z = lift;
-            group.add(gltf.scene);
+            artwork.add(gltf.scene);
             relief.visible = false;
             onChange();
           })
@@ -174,7 +185,7 @@ export function installWorks(scene, works, murals, renderer, onChange) {
           mesh.position.z = rec.lift;
           mesh.scale.setScalar(rec.work.height);
           rec.gaussian = mesh;
-          rec.group.add(mesh);
+          rec.artwork.add(mesh);
           rec.status = 'ready';
           mesh.visible = desired.has(rec);
           syncSurfaces();
@@ -197,7 +208,7 @@ export function installWorks(scene, works, murals, renderer, onChange) {
     }
     const cache = records.filter((r) => r.gaussian && !desired.has(r)).sort((a, b) => b.last - a.last);
     for (const old of cache.slice(3)) {
-      old.group.remove(old.gaussian);
+      old.gaussian.removeFromParent();
       old.gaussian.dispose();
       old.gaussian = null;
       old.status = 'idle';
@@ -214,11 +225,63 @@ export function installWorks(scene, works, murals, renderer, onChange) {
     }
   }
   const cameraPoint = new THREE.Vector3();
+  let walkQueue = [], pendingWalkModels = 0;
+  function loadVisibleModels() {
+    while (pendingWalkModels < 2 && walkQueue.length) {
+      const { rec } = walkQueue.shift();
+      if (rec.walkStatus) continue;
+      pendingWalkModels++;
+      rec.walkStatus = 'loading';
+      loadMountedModel(gltfLoader, rec.work.tripo.walk, rec.work, textureLimit).then(mesh => {
+        mesh.position.z = rec.lift;
+        rec.walkModel = mesh;
+        rec.artwork.add(mesh);
+        mesh.visible = !rec.detailModel;
+        rec.relief.visible = false;
+        rec.walkStatus = 'ready';
+        onChange();
+      }).catch(error => {
+        rec.walkStatus = 'unavailable';
+        console.warn('Sculpture preview', rec.work.id, error);
+      }).finally(() => {
+        pendingWalkModels--;
+        loadVisibleModels();
+      });
+    }
+  }
+  function focusTripo(rec) {
+    if (rec === detailRecord) return;
+    if (detailRecord?.detailModel) {
+      releaseModel(detailRecord.detailModel);
+      detailRecord.detailModel = null;
+      if (detailRecord.walkModel) detailRecord.walkModel.visible = true;
+      else detailRecord.relief.visible = true;
+    }
+    detailRecord = rec;
+    if (!rec || rec.detailLoading) return;
+    rec.detailLoading = true;
+    loadMountedModel(gltfLoader, rec.work.tripo.detail, rec.work, textureLimit).then(mesh => {
+      if (detailRecord !== rec) {
+        releaseModel(mesh);
+        return;
+      }
+      mesh.position.z = rec.lift;
+      rec.artwork.add(mesh);
+      rec.detailModel = mesh;
+      if (rec.walkModel) rec.walkModel.visible = false;
+      rec.relief.visible = false;
+      onChange();
+    }).catch(error => console.warn('Sculpture detail', rec.work.id, error))
+      .finally(() => { rec.detailLoading = false; });
+  }
   function prioritize(camera, focus) {
+    const selected = byId.get(focus);
+    focusTripo(selected?.work.tripo ? selected : null);
     const candidates = [];
+    walkQueue = [];
     for (const rec of records) {
       if (rec.work.panel) continue;
-      if (rec.work.id === focus) {
+      if (rec.work.id === focus && !rec.work.tripo) {
         candidates.push({ rec, size: Infinity });
         continue;
       }
@@ -226,11 +289,19 @@ export function installWorks(scene, works, murals, renderer, onChange) {
       if (cameraPoint.z >= -camera.near) continue;
       const size = rec.work.height * camera.projectionMatrix.elements[5] / (-2 * cameraPoint.z);
       cameraPoint.applyMatrix4(camera.projectionMatrix);
+      if (rec.work.tripo) {
+        if (!rec.walkStatus && (rec === selected || (Math.abs(cameraPoint.x) < 1.8 && Math.abs(cameraPoint.y) < 1.6))) {
+          walkQueue.push({ rec, size: rec === selected ? Infinity : size });
+        }
+        continue;
+      }
       // A large work can need the original fine fibres even from across the room.
       // Use separate entry and exit thresholds to avoid flicker as the visitor turns.
       if (Math.abs(cameraPoint.x) < 1.15 && Math.abs(cameraPoint.y) < 1.15 &&
           size > (desired.has(rec) ? 0.21 : 0.27)) candidates.push({ rec, size });
     }
+    walkQueue.sort((a, b) => b.size - a.size);
+    loadVisibleModels();
     candidates.sort((a, b) => b.size - a.size);
     desired = new Set(candidates.slice(0, simplify ? 2 : 3).map(candidate => candidate.rec));
     for (const r of records) {

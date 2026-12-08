@@ -47,8 +47,9 @@ function composeCatalogue(catalogue, models, installation) {
     return {
       ...w,
       height,
-      width: height * model.width,
-      depth: height * model.depth,
+      tripo: model.tripo,
+      width: model.tripo && w.inches?.[1] ? w.inches[1] * 0.0254 : height * model.width,
+      depth: model.tripo && w.inches?.[2] ? w.inches[2] * 0.0254 : height * model.depth,
       photo: albumPhoto(w.id),
       thumb: './photos/thumbnails/' + w.id + '.webp',
       views: w.views.map(albumPhoto),
@@ -204,7 +205,15 @@ function inspectChanged(w) {
   focus = w;
   root.classList.toggle('is-closeup', !!w);
   el('closeup-bar').hidden = !w;
-  if (w) el('closeup-title').textContent = w.title;
+  if (w) {
+    el('closeup-title').textContent = w.title;
+    setMoveMode(false);
+  }
+}
+function setMoveMode(move) {
+  el('move-work').setAttribute('aria-pressed', String(move));
+  el('rotate-work').setAttribute('aria-pressed', String(!move));
+  visit?.setMoveMode(move);
 }
 function changeView(mode) {
   view = mode === 'index' || !graphicsOK ? 'index' : 'gallery';
@@ -309,6 +318,8 @@ function bind() {
     if (history.state?.under === hash) dismiss();
     else go(hash, true);
   };
+  el('move-work').onclick = () => setMoveMode(true);
+  el('rotate-work').onclick = () => setMoveMode(false);
   el('closeup-photo').onclick = () => openWork(focus);
   el('back-walk').onclick = dismiss;
   const enlarged = el('zoom-image'),

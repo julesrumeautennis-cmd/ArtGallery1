@@ -40,6 +40,9 @@ export function createVisit(canvas, catalogue, murals, { onOpen, onInspect, onSt
     last = 0,
     grip = null,
     dragged = false;
+  const returning = new Set();
+  const neutralRotation = new THREE.Quaternion(), localRotation = new THREE.Matrix4();
+  let moveMode = false, offsetX = 0, offsetY = 0, zoom = 1, detach = 0;
   let orbitYaw = 0,
     orbitPitch = 0,
     lastPriority = -10,
@@ -53,24 +56,59 @@ export function createVisit(canvas, catalogue, murals, { onOpen, onInspect, onSt
 
   function frameWork(work, inspectMode) {
     const { group, lift } = collection.byId.get(work.id);
-    const yaw = inspectMode ? clamp(orbitYaw + smoothPointer.x * 0.18, -1.12, 1.12) : 0;
-    const pitch = inspectMode ? clamp(orbitPitch - smoothPointer.y * 0.10, -0.33, 0.33) : 0;
-    const sy = Math.sin(yaw), cy = Math.cos(yaw), sp = Math.sin(pitch), cp = Math.cos(pitch);
     const { width: w, height: h, depth: d } = work;
-    // Project the full relief bounds onto the camera's right, up and depth axes.
-    // Both the arrow stops and the inspection route frame the actual selected mount.
-    const width = Math.abs(cy) * w + Math.abs(sy) * d;
-    const height = Math.abs(sy * sp) * w + cp * h + Math.abs(cy * sp) * d;
-    const depth = Math.abs(sy * cp) * w + Math.abs(sp) * h + cy * cp * d;
+    const rec = collection.byId.get(work.id);
+    localRotation.makeRotationFromQuaternion(rec.pivot.quaternion);
+    const m = localRotation.elements;
+    const width = Math.abs(m[0])*w + Math.abs(m[4])*h + Math.abs(m[8])*d;
+    const height = Math.abs(m[1])*w + Math.abs(m[5])*h + Math.abs(m[9])*d;
+    const depth = Math.abs(m[2])*w + Math.abs(m[6])*h + Math.abs(m[10])*d;
     const tan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
     const distance = depth / 2 + Math.max(
       width / (2 * tan * camera.aspect * (inspectMode ? 0.84 : 0.78)),
       height / (2 * tan * (inspectMode ? 0.74 : 0.62)),
     );
-    target.set(0, 0, lift + d / 2);
-    eye.set(sy * cp, sp, cy * cp).multiplyScalar(distance).add(target);
+    target.set(0, 0, inspectMode ? rec.pivot.position.z : lift + d / 2);
+    eye.set(0, 0, inspectMode ? Math.max(depth / 2 + 0.10, distance * zoom) : distance).add(target);
     target.applyMatrix4(group.matrixWorld);
     eye.applyMatrix4(group.matrixWorld);
+  }
+  function positionInspection(dt) {
+    const amount = blend(8, dt);
+    for (const rec of returning) {
+      const { pivot, work, lift } = rec, rest = lift + work.depth / 2;
+      pivot.quaternion.slerp(neutralRotation, amount);
+      pivot.position.x *= 1 - amount;
+      pivot.position.y *= 1 - amount;
+      pivot.position.z += (rest - pivot.position.z) * amount;
+      if (Math.abs(pivot.position.z - rest) < 0.001 && pivot.quaternion.angleTo(neutralRotation) < 0.003 &&
+          Math.hypot(pivot.position.x,pivot.position.y) < 0.001) {
+        pivot.position.set(0,0,rest);
+        pivot.quaternion.identity();
+        returning.delete(rec);
+      }
+      if (rec.drop) {
+        const contact = clamp(1 - (pivot.position.z - rest)/0.30, 0, 1);
+        rec.drop.material.opacity = (work.panel ? 0.23 : 0.27) * contact * contact;
+      }
+    }
+    if (!focus) return;
+    const rec = collection.byId.get(focus.id);
+    detach += (1 - detach) * amount;
+    if (detach > .998) detach = 1;
+    rec.pivot.rotation.set(orbitPitch, orbitYaw, 0, 'XYZ');
+    localRotation.makeRotationFromQuaternion(rec.pivot.quaternion);
+    const m = localRotation.elements;
+    const halfDepth = (Math.abs(m[2])*focus.width + Math.abs(m[6])*focus.height + Math.abs(m[10])*focus.depth) / 2;
+    // Keep the rear edge in front of the plaster, including when a tall relief tips forward.
+    rec.pivot.position.set(offsetX,offsetY,rec.lift + Math.max(focus.depth/2 + 0.30*detach, halfDepth + 0.015*detach));
+    if (rec.drop) rec.drop.material.opacity = (focus.panel ? 0.23 : 0.27) * (1-detach)**2;
+  }
+  function releaseFocus() {
+    if (focus) returning.add(collection.byId.get(focus.id));
+    orbitYaw = orbitPitch = offsetX = offsetY = detach = 0;
+    zoom = 1;
+    moveMode = false;
   }
   function walkGeometry() {
     walkPoint(walking, eye);
@@ -104,6 +142,7 @@ export function createVisit(canvas, catalogue, murals, { onOpen, onInspect, onSt
     collection.placeAround(walking);
     smoothPointer.x += (pointer.x - smoothPointer.x) * blend(9, dt);
     smoothPointer.y += (pointer.y - smoothPointer.y) * blend(9, dt);
+    positionInspection(dt);
     if (focus) frameWork(focus, true);
     else if (navIndex !== null) frameWork(works[navIndex], false);
     else walkGeometry();
@@ -128,7 +167,7 @@ export function createVisit(canvas, catalogue, murals, { onOpen, onInspect, onSt
       Math.abs(pointer.x - smoothPointer.x) + Math.abs(pointer.y - smoothPointer.y) < 0.0004 &&
       camera.position.distanceToSquared(eye) < 0.000001 &&
       camera.quaternion.angleTo(goalQ) < 0.0005;
-    if (!settled || moving) invalidate();
+    if (!settled || moving || returning.size || (focus && detach < 1)) invalidate();
   }
   function resize() {
     const { width, height } = canvas.getBoundingClientRect();
@@ -169,8 +208,9 @@ export function createVisit(canvas, catalogue, murals, { onOpen, onInspect, onSt
       first = true;
     }
     walking = destination = collection.byId.get(work.id).angle;
+    releaseFocus();
     focus = work;
-    orbitYaw = orbitPitch = 0;
+    returning.delete(collection.byId.get(work.id));
     pointer.x = pointer.y = 0;
     held.clear();
     lastPriority = -10;
@@ -181,8 +221,8 @@ export function createVisit(canvas, catalogue, murals, { onOpen, onInspect, onSt
   }
   function leave() {
     if (!focus) return;
+    releaseFocus();
     focus = null;
-    orbitYaw = orbitPitch = 0;
     if (originalWalk) {
       ({ walking, destination, navIndex } = originalWalk);
       first = true;
@@ -210,6 +250,11 @@ export function createVisit(canvas, catalogue, murals, { onOpen, onInspect, onSt
     const rect = canvas.getBoundingClientRect();
     pointerNDC.set(((x - rect.left) / rect.width) * 2 - 1, 1 - ((y - rect.top) / rect.height) * 2);
     cast.setFromCamera(pointerNDC, camera);
+    if (focus) {
+      const rec = collection.byId.get(focus.id);
+      const model = rec.detailModel ?? rec.walkModel;
+      if (model) return cast.intersectObject(model, true).length ? focus : null;
+    }
     const hits = cast.intersectObjects(collection.hits, false);
     if (!hits.length) return null;
     const wall = cast.intersectObjects(solids, false)[0];
@@ -246,7 +291,7 @@ export function createVisit(canvas, catalogue, murals, { onOpen, onInspect, onSt
       if (event.deltaMode === 1) d *= 16;
       if (event.deltaMode === 2) d *= canvas.clientHeight;
       if (focus) {
-        orbitYaw = clamp(orbitYaw + d * 0.002, -1.12, 1.12);
+        zoom = clamp(zoom * Math.exp(clamp(d,-180,180)*0.0015), 0.55, 1.35);
         invalidate();
       } else {
         pan(clamp(d, -160, 160) * 0.00043);
@@ -272,8 +317,14 @@ export function createVisit(canvas, catalogue, murals, { onOpen, onInspect, onSt
       if (dragged) {
         canvas.style.cursor = 'grabbing';
         if (focus) {
-          orbitYaw = clamp(orbitYaw - dx * 0.008, -1.12, 1.12);
-          orbitPitch = clamp(orbitPitch + dy * 0.004, -0.29, 0.29);
+          if (moveMode || e.shiftKey) {
+            const units = Math.max(focus.height,focus.width/camera.aspect) * zoom / canvas.clientHeight;
+            offsetX = clamp(offsetX + dx*units, -units*canvas.clientWidth*.35, units*canvas.clientWidth*.35);
+            offsetY = clamp(offsetY - dy*units, -units*canvas.clientHeight*.32, units*canvas.clientHeight*.32);
+          } else {
+            orbitYaw += dx * 0.009;
+            orbitPitch -= dy * 0.009;
+          }
           invalidate();
         } else pan(-(Math.abs(dx) > Math.abs(dy) ? dx : dy) * 0.0014);
       }
@@ -330,12 +381,15 @@ export function createVisit(canvas, catalogue, murals, { onOpen, onInspect, onSt
     if (['ArrowUp', 'ArrowDown', 'w', 'z', 's'].includes(k)) {
       e.preventDefault();
       if (focus) {
-        if (!e.repeat) orbitPitch = clamp(orbitPitch + (k === 'ArrowUp' ? 1 : -1) * 0.08, -0.29, 0.29);
+        if (!e.repeat) orbitPitch += (k === 'ArrowUp' ? 1 : -1) * 0.13;
       } else held.add(k);
       invalidate();
     } else if (k === 'ArrowLeft' || k === 'ArrowRight') {
       e.preventDefault();
-      if (!e.repeat) step(k === 'ArrowRight' ? 1 : -1);
+      if (focus && e.shiftKey) {
+        orbitYaw += (k === 'ArrowRight' ? 1 : -1) * 0.13;
+        invalidate();
+      } else if (!e.repeat) step(k === 'ArrowRight' ? 1 : -1);
     } else if (
       k === 'Enter' &&
       (document.activeElement === canvas || document.activeElement === document.body)
@@ -369,6 +423,7 @@ export function createVisit(canvas, catalogue, murals, { onOpen, onInspect, onSt
     inspect,
     leave,
     selectCurrent,
+    setMoveMode(value) { moveMode = value; },
     setVisible(v) {
       visible = v;
       held.clear();

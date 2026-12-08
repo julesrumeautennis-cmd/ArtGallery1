@@ -90,3 +90,41 @@ test('each animal panel fills the centre of its arrow stop and opens its own pho
   await clickPanel();
   await expect(page.getByRole('dialog', { name: 'Three birds', exact: true })).toHaveAttribute('data-work', '30d');
 });
+
+test('View in 3D lifts the sculpture, supports turning and moving it, and restores the mount', async ({ page }) => {
+  await page.addInitScript(() => {
+    const hooks = window.__THREE_DEVTOOLS__ = new EventTarget();
+    hooks.addEventListener('observe', ({ detail }) => {
+      if (!detail.isWebGLRenderer) return;
+      const render = detail.render;
+      detail.render = function (scene, camera) {
+        const pivot = scene.getObjectByName('Inspection pivot 08');
+        if (pivot) window.testInspectionPivot = pivot;
+        return render.call(this, scene, camera);
+      };
+    });
+  });
+  await page.goto('/#gallery');
+  await page.waitForFunction(() => window.testInspectionPivot);
+  const rest = await page.evaluate(() => window.testInspectionPivot.position.z);
+  await page.goto('/#work/08');
+  await page.getByRole('button', { name: 'View in 3D' }).click();
+  await expect.poll(() => page.evaluate(() => window.testInspectionPivot.position.z - 0.30)).toBeCloseTo(rest, 4);
+  const canvas = page.locator('#room');
+  const box = await canvas.boundingBox();
+  const x = box.x + box.width * .32, y = box.y + box.height * .46;
+  async function drag(dx, dy) {
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + dx, y + dy, { steps: 5 });
+    await page.mouse.up();
+  }
+  await drag(350, 0);
+  await expect.poll(() => page.evaluate(() => Math.abs(window.testInspectionPivot.quaternion.y))).toBeGreaterThan(.98);
+  await page.getByRole('button', { name: 'Move', exact: true }).click();
+  await drag(70, 40);
+  await expect.poll(() => page.evaluate(() => window.testInspectionPivot.position.x)).toBeGreaterThan(.03);
+  await page.getByRole('button', { name: 'Back to the tour' }).click();
+  await expect.poll(() => page.evaluate(() => window.testInspectionPivot.position.toArray())).toEqual([0, 0, rest]);
+  await expect.poll(() => page.evaluate(() => window.testInspectionPivot.quaternion.w)).toBe(1);
+});
