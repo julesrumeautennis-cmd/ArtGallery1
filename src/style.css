@@ -1130,3 +1130,14 @@ noscript {
     font-size: 0.69rem;
   }
 }
+
+.inspection-tools {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  margin-top: 6px;
+}
+.inspection-tools .pill[aria-pressed="true"] {
+  color: #fff;
+  background: #171817;
+}

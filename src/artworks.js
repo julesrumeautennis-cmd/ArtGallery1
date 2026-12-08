@@ -82,8 +82,14 @@ export function installWorks(scene, works, murals, renderer, onChange) {
     const lift = 0.004 + Math.max(plasterDepth(work.angle, -w / 2), plasterDepth(work.angle, w / 2));
     scene.add(group);
     const relief = new THREE.Group();
-    group.add(relief);
-    const record = { work, group, relief, lift, angle: work.angle, status: 'idle', last: 0, mask: null };
+    const pivot = new THREE.Group(), artwork = new THREE.Group();
+    pivot.name = 'Inspection pivot ' + work.id;
+    pivot.position.z = lift + d / 2;
+    artwork.position.z = -pivot.position.z;
+    group.add(pivot);
+    pivot.add(artwork);
+    artwork.add(relief);
+    const record = { work, group, pivot, artwork, relief, lift, angle: work.angle, status: 'idle', last: 0, mask: null };
     records.push(record);
     byId.set(work.id, record);
     const pick = new THREE.Mesh(
@@ -93,7 +99,7 @@ export function installWorks(scene, works, murals, renderer, onChange) {
     pick.position.z = lift + d * 0.63;
     pick.visible = false;
     pick.userData.work = work;
-    group.add(pick);
+    artwork.add(pick);
     hits.push(pick);
     if (!work.panel) {
       const card = artworkLabel(work, w, h);
@@ -118,6 +124,7 @@ export function installWorks(scene, works, murals, renderer, onChange) {
           depthWrite: false,
         }),
       );
+      record.drop = drop;
       drop.renderOrder = 1;
       group.add(drop);
       const face = new THREE.Mesh(
@@ -137,7 +144,7 @@ export function installWorks(scene, works, murals, renderer, onChange) {
               if (map) map.anisotropy = textureLimit;
             });
             gltf.scene.position.z = lift;
-            group.add(gltf.scene);
+            artwork.add(gltf.scene);
             relief.visible = false;
             onChange();
           })
@@ -178,7 +185,7 @@ export function installWorks(scene, works, murals, renderer, onChange) {
           mesh.position.z = rec.lift;
           mesh.scale.setScalar(rec.work.height);
           rec.gaussian = mesh;
-          rec.group.add(mesh);
+          rec.artwork.add(mesh);
           rec.status = 'ready';
           mesh.visible = desired.has(rec);
           syncSurfaces();
@@ -201,7 +208,7 @@ export function installWorks(scene, works, murals, renderer, onChange) {
     }
     const cache = records.filter((r) => r.gaussian && !desired.has(r)).sort((a, b) => b.last - a.last);
     for (const old of cache.slice(3)) {
-      old.group.remove(old.gaussian);
+      old.gaussian.removeFromParent();
       old.gaussian.dispose();
       old.gaussian = null;
       old.status = 'idle';
@@ -228,7 +235,7 @@ export function installWorks(scene, works, murals, renderer, onChange) {
       loadMountedModel(gltfLoader, rec.work.tripo.walk, rec.work, textureLimit).then(mesh => {
         mesh.position.z = rec.lift;
         rec.walkModel = mesh;
-        rec.group.add(mesh);
+        rec.artwork.add(mesh);
         mesh.visible = !rec.detailModel;
         rec.relief.visible = false;
         rec.walkStatus = 'ready';
@@ -259,7 +266,7 @@ export function installWorks(scene, works, murals, renderer, onChange) {
         return;
       }
       mesh.position.z = rec.lift;
-      rec.group.add(mesh);
+      rec.artwork.add(mesh);
       rec.detailModel = mesh;
       if (rec.walkModel) rec.walkModel.visible = false;
       rec.relief.visible = false;
