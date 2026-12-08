@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { loadWalkSurface } from './walk-surface.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { artworkLabel } from './architecture.js';
 import { nearestLap, placeWork, plasterDepth, wallPatch } from './layout.js';
@@ -28,114 +29,6 @@ function softShadow(image) {
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   return { texture, rx: canvas.width / w, ry: canvas.height / h };
-}
-
-// An image-based relief with cut-out boundaries gives the distant works depth
-// while their full anisotropic Gaussians stream. The depth map uses the same crop.
-function reliefGeometry(image, depthImage, w, h, d, lift) {
-  const ny = Math.max(24, Math.min(100, Math.round((90 * h) / Math.max(w, h))));
-  const nx = Math.max(15, Math.min(100, Math.round((ny * w) / h)));
-  const resX = nx + 1,
-    resY = ny + 1;
-  const rgba = canvasOf(image, resX, resY).ctx.getImageData(0, 0, resX, resY).data;
-  const depth = canvasOf(depthImage, resX, resY).ctx.getImageData(0, 0, resX, resY).data;
-  // Extend reliable interior samples over the transparent antialias fringe.
-  // Otherwise transparent RGB becomes black strips along an oblique profile.
-  const closest = new Int32Array(resX * resY).fill(-1);
-  const queue = [];
-  for (let i = 0; i < closest.length; i++)
-    if (rgba[i * 4 + 3] >= 225) {
-      closest[i] = i;
-      queue.push(i);
-    }
-  for (let i = 0; i < queue.length; i++) {
-    const n = queue[i],
-      x = n % resX,
-      y = Math.floor(n / resX);
-    for (const [dx, dy] of [
-      [1, 0],
-      [-1, 0],
-      [0, 1],
-      [0, -1],
-    ]) {
-      if (x + dx < 0 || x + dx >= resX || y + dy < 0 || y + dy >= resY) continue;
-      const other = n + dx + dy * resX;
-      if (closest[other] === -1) {
-        closest[other] = closest[n];
-        queue.push(other);
-      }
-    }
-  }
-  const positions = [],
-    uv = [],
-    indices = [],
-    sidePos = [],
-    sideColor = [];
-  const color = new THREE.Color();
-  for (let y = 0; y <= ny; y++)
-    for (let x = 0; x <= nx; x++) {
-      const u = x / nx,
-        v = y / ny,
-        o = y * resX + x;
-      positions.push(
-        (u - 0.5) * w,
-        (0.5 - v) * h,
-        lift + (d * depth[Math.max(0, closest[o]) * 4]) / 255,
-      );
-      uv.push(u, 1 - v);
-    }
-  function side(a, b) {
-    for (const [p, front] of [
-      [a, 1],
-      [b, 1],
-      [a, 0],
-      [b, 1],
-      [b, 0],
-      [a, 0],
-    ]) {
-      sidePos.push(positions[p * 3], positions[p * 3 + 1], front ? positions[p * 3 + 2] : lift);
-      const sample = Math.max(0, closest[p]) * 4;
-      color.setRGB(
-        rgba[sample] / 255,
-        rgba[sample + 1] / 255,
-        rgba[sample + 2] / 255,
-        THREE.SRGBColorSpace,
-      );
-      color.multiplyScalar(front ? 0.83 : 0.66);
-      sideColor.push(color.r, color.g, color.b);
-    }
-  }
-  const cells = new Uint8Array(nx * ny);
-  for (let y = 0; y < ny; y++)
-    for (let x = 0; x < nx; x++) {
-      const a = y * resX + x,
-        b = a + 1,
-        c = a + resX,
-        e = c + 1;
-      if (rgba[a * 4 + 3] + rgba[b * 4 + 3] + rgba[c * 4 + 3] + rgba[e * 4 + 3] < 135) continue;
-      cells[y * nx + x] = 1;
-      indices.push(a, c, b, b, c, e);
-    }
-  for (let y = 0; y < ny; y++)
-    for (let x = 0; x < nx; x++) {
-      if (!cells[y * nx + x]) continue;
-      const a = y * resX + x,
-        b = a + 1,
-        c = a + resX,
-        e = c + 1;
-      if (!y || !cells[(y - 1) * nx + x]) side(a, b);
-      if (y === ny - 1 || !cells[(y + 1) * nx + x]) side(c, e);
-      if (!x || !cells[y * nx + x - 1]) side(a, c);
-      if (x === nx - 1 || !cells[y * nx + x + 1]) side(b, e);
-    }
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-  geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-  geometry.setIndex(indices);
-  const sides = new THREE.BufferGeometry();
-  sides.setAttribute('position', new THREE.Float32BufferAttribute(sidePos, 3));
-  sides.setAttribute('color', new THREE.Float32BufferAttribute(sideColor, 3));
-  return { geometry, sides };
 }
 
 export function installWorks(scene, works, murals, renderer, onChange) {
@@ -222,6 +115,10 @@ export function installWorks(scene, works, murals, renderer, onChange) {
         gltfLoader
           .loadAsync(work.model)
           .then((gltf) => {
+            gltf.scene.traverse(part => {
+              const map = part.material?.map;
+              if (map) map.anisotropy = textureLimit;
+            });
             gltf.scene.position.z = lift;
             group.add(gltf.scene);
             relief.visible = false;
@@ -229,21 +126,14 @@ export function installWorks(scene, works, murals, renderer, onChange) {
           })
           .catch(() => {});
       } else {
-        const img = new Image();
-        img.onload = () => {
-          const { geometry, sides } = reliefGeometry(tex.image, img, w, h, d, lift);
+        loadWalkSurface(work, tex).then(mesh => {
+          mesh.position.z = lift;
+          relief.remove(face);
           face.geometry.dispose();
-          face.geometry = geometry;
-          face.position.z = 0;
-          relief.add(
-            new THREE.Mesh(
-              sides,
-              new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }),
-            ),
-          );
+          face.material.dispose();
+          relief.add(mesh);
           onChange();
-        };
-        img.src = './models/depth/' + work.id + '.png';
+        }).catch(error => console.warn('Photographic preview', work.id, error));
       }
     });
     pendingSurfaces.push(surface);
@@ -310,26 +200,26 @@ export function installWorks(scene, works, murals, renderer, onChange) {
       rec.group.updateMatrixWorld(true);
     }
   }
+  const cameraPoint = new THREE.Vector3();
   function prioritize(camera, focus) {
-    const candidates = records
-      .filter((r) => !r.work.panel)
-      .map((r) => {
-        const v = r.group.position.clone().project(camera);
-        const distance = camera.position.distanceTo(r.group.position);
-        const shown = v.z > 0 && v.z < 1 && Math.abs(v.x) < 1.45 && Math.abs(v.y) < 1.6;
-        return {
-          r,
-          score:
-            focus === r.work.id
-              ? -100
-              : shown && distance < 3.6
-                ? distance + Math.abs(v.x) * 0.25
-                : Infinity,
-        };
-      })
-      .filter((x) => Number.isFinite(x.score))
-      .sort((a, b) => a.score - b.score);
-    desired = new Set(candidates.slice(0, simplify || camera.aspect < 0.86 ? 4 : 8).map((x) => x.r));
+    const candidates = [];
+    for (const rec of records) {
+      if (rec.work.panel) continue;
+      if (rec.work.id === focus) {
+        candidates.push({ rec, size: Infinity });
+        continue;
+      }
+      cameraPoint.copy(rec.group.position).applyMatrix4(camera.matrixWorldInverse);
+      if (cameraPoint.z >= -camera.near) continue;
+      const size = rec.work.height * camera.projectionMatrix.elements[5] / (-2 * cameraPoint.z);
+      cameraPoint.applyMatrix4(camera.projectionMatrix);
+      // A large work can need the original fine fibres even from across the room.
+      // Use separate entry and exit thresholds to avoid flicker as the visitor turns.
+      if (Math.abs(cameraPoint.x) < 1.15 && Math.abs(cameraPoint.y) < 1.15 &&
+          size > (desired.has(rec) ? 0.21 : 0.27)) candidates.push({ rec, size });
+    }
+    candidates.sort((a, b) => b.size - a.size);
+    desired = new Set(candidates.slice(0, simplify ? 2 : 3).map(candidate => candidate.rec));
     for (const r of records) {
       if (r.card) r.card.visible = r.work.id !== focus;
       if (r.gaussian) {

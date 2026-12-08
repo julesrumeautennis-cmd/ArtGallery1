@@ -40,6 +40,11 @@ test('documented works have English captions, valid photo references and complet
     checkWebP('surfaces/' + work.id + '.webp');
     const depth = read('models/depth/' + work.id + '.png');
     assert.equal(depth.subarray(0, 8).toString('hex'), '89504e470d0a1a0a', work.id);
+    const surface = gunzipSync(read('models/walk/' + work.id + '.gz'));
+    const samples = surface.readUInt32LE(0);
+    assert.ok(samples > 0 && samples <= models[work.id].splatCount, work.id);
+    assert.ok(surface.readFloatLE(4) > 0, work.id);
+    assert.equal(surface.length, 8 + 13 * samples, work.id);
     const splat = gunzipSync(read('models/' + work.id + '.spz'));
     assert.equal(splat.toString('ascii', 0, 4), 'NGSP', work.id);
     assert.ok(models[work.id].splatCount > 0, work.id);
