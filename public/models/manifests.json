@@ -81,7 +81,12 @@
       1523
     ],
     "splatCount": 169629,
-    "width": 0.7034671532846716
+    "width": 0.7034671532846716,
+    "tripo": {
+      "walk": "./models/tripo/11.glb",
+      "detail": "./models/tripo/11-detail.glb",
+      "yawDegrees": -90
+    }
   },
   "13": {
     "depth": 0.652174,
@@ -94,7 +99,12 @@
       1827
     ],
     "splatCount": 207165,
-    "width": 0.4811715481171548
+    "width": 0.4811715481171548,
+    "tripo": {
+      "walk": "./models/tripo/13.glb",
+      "detail": "./models/tripo/13-detail.glb",
+      "yawDegrees": -90
+    }
   },
   "14": {
     "depth": 0.275,
@@ -107,7 +117,12 @@
       1959
     ],
     "splatCount": 90005,
-    "width": 0.30502136752136755
+    "width": 0.30502136752136755,
+    "tripo": {
+      "walk": "./models/tripo/14.glb",
+      "detail": "./models/tripo/14-detail.glb",
+      "yawDegrees": -90
+    }
   },
   "15": {
     "depth": 0.2,
@@ -120,7 +135,12 @@
       1494
     ],
     "splatCount": 156529,
-    "width": 1.0
+    "width": 1.0,
+    "tripo": {
+      "walk": "./models/tripo/15.glb",
+      "detail": "./models/tripo/15-detail.glb",
+      "yawDegrees": -90
+    }
   },
   "17": {
     "depth": 0.25,
