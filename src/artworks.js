@@ -127,6 +127,11 @@ export function installWorks(scene, works, murals, renderer, onChange) {
       record.drop = drop;
       drop.renderOrder = 1;
       group.add(drop);
+      if (record.walkModel) {
+        tex.dispose();
+        onChange();
+        return;
+      }
       const face = new THREE.Mesh(
         new THREE.PlaneGeometry(w, h),
         new THREE.MeshBasicMaterial({ map: tex, alphaTest: 0.28, side: THREE.DoubleSide }),
@@ -134,7 +139,10 @@ export function installWorks(scene, works, murals, renderer, onChange) {
       face.position.z = lift + d * 0.53;
       relief.add(face);
       onChange();
-      if (work.tripo) return;
+      if (work.tripo) {
+        record.photoPreview = face;
+        return;
+      }
       if (work.panel) {
         gltfLoader
           .loadAsync(work.model)
@@ -238,6 +246,14 @@ export function installWorks(scene, works, murals, renderer, onChange) {
         rec.artwork.add(mesh);
         mesh.visible = !rec.detailModel;
         rec.relief.visible = false;
+        const preview = rec.photoPreview;
+        if (preview) {
+          preview.removeFromParent();
+          preview.material.map.dispose();
+          preview.material.dispose();
+          preview.geometry.dispose();
+          rec.photoPreview = null;
+        }
         rec.walkStatus = 'ready';
         onChange();
       }).catch(error => {
