@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { makeArchitecture, RADIUS } from './architecture.js';
+import { makeArchitecture, walkPoint } from './architecture.js';
 import { installWorks } from './artworks.js';
 
 const wrap = (x) => Math.atan2(Math.sin(x), Math.cos(x));
@@ -75,11 +75,10 @@ export function createVisit(canvas, works, murals, { onOpen, onInspect, onHover,
       .applyMatrix4(group.matrixWorld);
   }
   function walkGeometry() {
-    const a = walking,
-      rail = RADIUS - (camera.aspect < 0.86 ? 1.55 : 1.46),
-      center = a + ahead();
-    eye.set(rail * Math.cos(a), 1.51, -rail * Math.sin(a));
-    target.set(RADIUS * Math.cos(center), lookHeight, -RADIUS * Math.sin(center));
+    walkPoint(walking, eye);
+    walkPoint(walking + 0.015, target);
+    target.sub(eye).normalize().applyAxisAngle(up, -0.18).multiplyScalar(4).add(eye);
+    target.y = lookHeight;
     if (navIndex !== null) {
       const stop = collection.byId.get(works[navIndex].id).group.position;
       target.x = stop.x;
@@ -161,13 +160,7 @@ export function createVisit(canvas, works, murals, { onOpen, onInspect, onHover,
     const index = navIndex ?? works.indexOf(nearest());
     navIndex = (index + direction + works.length) % works.length;
     const work = works[navIndex];
-    let viewingAngle = work.angle - Math.min(ahead(), 0.43);
-    if (work.panel) {
-      // Approach each face of the corner from the painted side of the panel.
-      const group = collection.byId.get(work.id).group;
-      const stand = new THREE.Vector3(0, 0, 1.18).applyMatrix4(group.matrixWorld);
-      viewingAngle = Math.atan2(-stand.z, stand.x);
-    }
+    const viewingAngle = work.angle - 0.22;
     destination += wrap(viewingAngle - destination);
     desiredLookHeight = work.center;
     pointer.x = 0;

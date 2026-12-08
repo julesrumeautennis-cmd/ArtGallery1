@@ -1,88 +1,63 @@
 import * as THREE from 'three';
 
-export const RADIUS = 5.12;
-export const CEILING = 3.17;
-export const TAU = Math.PI * 2;
+const CEILING = 3.17;
+const HALF_WIDTH = 3.25;
+const HALF_LENGTH = 10;
+const RUN = 14;
+const STRAIGHT = 2.8;
+const TRACK = 1.45;
 
-export function mount(angle, height, radius = RADIUS) {
+// Each half lap follows one long wall and then rounds the end of the partition.
+function leg(angle) {
+  const phase = THREE.MathUtils.euclideanModulo(angle + 0.60, 2 * Math.PI);
+  return { t: phase % Math.PI, side: phase < Math.PI ? 1 : -1 };
+}
+
+export function walkPoint(angle, out) {
+  const { t, side } = leg(angle);
+  if (t <= STRAIGHT) return out.set(side * TRACK, 1.51, side * (RUN / 2 - RUN * t / STRAIGHT));
+  const turn = Math.PI * (t - STRAIGHT) / (Math.PI - STRAIGHT);
+  return out.set(side * TRACK * Math.cos(turn), 1.51, -side * (RUN / 2 + TRACK * Math.sin(turn)));
+}
+
+export function mount(angle, height) {
+  const { t, side } = leg(angle);
   const group = new THREE.Group();
-  group.position.set(radius * Math.cos(angle), height, -radius * Math.sin(angle));
-  group.rotation.y = angle - Math.PI / 2;
+  group.position.set(side * HALF_WIDTH, height, side * (RUN / 2 - RUN * t / STRAIGHT));
+  group.rotation.y = -side * Math.PI / 2;
   return group;
 }
 
-// The installation photograph shows five animal panels on one wall and two
-// around a right angle. Both straight faces sit within the circular itinerary.
-function panelWall(order, distance, y) {
-  const corner = mount(3.4, y, RADIUS - 0.14);
-  const left = order <= 5;
-  const twist = THREE.MathUtils.degToRad(left ? 20 : -70);
-  const direction = left ? -1 : 1;
-  corner.translateX(direction * Math.cos(twist) * distance);
-  corner.translateZ(-direction * Math.sin(twist) * distance);
-  corner.rotateY(twist);
-  return corner;
-}
-export function animalPanelMount(work) {
-  const order = work.order;
-  const distance = 0.19 + (order <= 5 ? 5 - order : order - 6) * 0.335;
-  return panelWall(order, distance, work.center);
-}
-
-// The paper, paint and soft shadow follow the surface even when a wide mark
-// spans several degrees of the circular wall. Local +Z points into the room.
 export function wallPatch(width, height, x = 0, y = 0, lift = 0.002) {
-  const geometry = new THREE.PlaneGeometry(width, height, Math.max(2, Math.ceil(width / 0.12)), 1);
-  const p = geometry.attributes.position;
-  for (let i = 0; i < p.count; i++) {
-    const offset = p.getX(i) + x;
-    const a = offset / RADIUS;
-    p.setXYZ(i, Math.sin(a) * (RADIUS - lift), p.getY(i) + y, RADIUS - Math.cos(a) * (RADIUS - lift));
-  }
-  return geometry;
+  return new THREE.PlaneGeometry(width, height).translate(x, y, lift);
 }
 
-function wallArc(radius, start, end, height, inner, works) {
-  const columns = Math.ceil((end - start) * 60),
-    rows = 38;
-  const vertices = [],
-    colors = [],
-    indices = [];
-  const c = new THREE.Color();
-  for (let j = 0; j <= rows; j++) {
-    const y = (height * j) / rows;
-    for (let i = 0; i <= columns; i++) {
-      const angle = start + ((end - start) * i) / columns;
-      vertices.push(radius * Math.cos(angle), y, -radius * Math.sin(angle));
-      const daylight = 0.014 * Math.cos(angle - 0.5) + 0.01 * Math.cos(2 * angle);
-      let wash = 0;
-      if (!inner) {
-        for (const w of works) {
-          if (w.panel) continue;
-          const dx = radius * Math.atan2(Math.sin(angle - w.angle), Math.cos(angle - w.angle));
-          const spread = 0.73 + y * 0.1;
-          const dy = (y - 1.86) / 1.38;
-          wash = Math.max(wash, 0.059 * Math.exp((-dx * dx) / (spread * spread) - dy * dy));
-        }
-      }
-      const edge = 0.06 * Math.exp(-y / 0.16) + 0.035 * Math.exp(-(height - y) / 0.26);
-      const shade = (inner ? 0.899 : 0.915) + daylight + wash - edge;
-      c.setRGB(shade + 0.009, shade + 0.007, shade + 0.003, THREE.SRGBColorSpace);
-      colors.push(c.r, c.g, c.b);
-      if (i < columns && j < rows) {
-        const n = j * (columns + 1) + i;
-        indices.push(n, n + 1, n + columns + 1, n + 1, n + columns + 2, n + columns + 1);
-      }
+function wall(width, angle, x, z, works) {
+  const geometry = new THREE.PlaneGeometry(width, CEILING, Math.ceil(width * 9), 38);
+  const vertices = geometry.attributes.position;
+  const colors = [], c = new THREE.Color();
+  const anchors = works.filter(w => !w.panel).map(w => mount(w.angle, w.center).position);
+  for (let i = 0; i < vertices.count; i++) {
+    const offset = vertices.getX(i), y = vertices.getY(i) + CEILING / 2;
+    const wx = x + offset * Math.cos(angle), wz = z - offset * Math.sin(angle);
+    let wash = 0;
+    for (const anchor of anchors) {
+      const d2 = (anchor.x - wx) ** 2 + (anchor.z - wz) ** 2;
+      wash = Math.max(wash, 0.059 * Math.exp(-d2 / (0.73 + y * 0.1) ** 2 - ((y - 1.86) / 1.38) ** 2));
     }
+    const shade = 0.915 + 0.014 * Math.cos(angle - 0.5) + wash
+      - 0.06 * Math.exp(-y / 0.16) - 0.035 * Math.exp(-(CEILING - y) / 0.26);
+    c.setRGB(shade + 0.009, shade + 0.007, shade + 0.003, THREE.SRGBColorSpace);
+    colors.push(c.r, c.g, c.b);
   }
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
   geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
-  geometry.setIndex(indices);
-  return new THREE.Mesh(
-    geometry,
-    new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }),
-  );
+  const face = new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({ vertexColors: true }));
+  face.rotation.y = angle;
+  face.position.set(x, CEILING / 2, z);
+  for (const [height, y, color] of [[0.043, 0.0215, 0xe4e0d8], [0.004, 0.043, 0xc7c3b9]]) {
+    face.add(box(width, height, 0.006, new THREE.MeshBasicMaterial({ color }), 0, y - CEILING / 2, 0.003));
+  }
+  return face;
 }
 
 function box(width, height, depth, material, x, y, z) {
@@ -136,18 +111,20 @@ export function artworkLabel(work, width, height) {
 export function makeArchitecture(scene, works, textureLoader, invalidate) {
   const room = new THREE.Group();
   scene.add(room);
-  const outer = wallArc(RADIUS, 0, TAU, CEILING, false, works);
-  room.add(outer);
-
-  const floorGeom = new THREE.PlaneGeometry(11, 11, 100, 100);
+  const solids = [];
+  for (const side of [-1, 1]) {
+    solids.push(wall(HALF_LENGTH * 2, -side * Math.PI / 2, side * HALF_WIDTH, 0, works));
+    solids.push(wall(HALF_WIDTH * 2, side > 0 ? Math.PI : 0, 0, side * HALF_LENGTH, []));
+  }
+  room.add(...solids);
+  const floorGeom = new THREE.PlaneGeometry(2 * HALF_WIDTH, 2 * HALF_LENGTH, 70, 180);
   floorGeom.rotateX(-Math.PI / 2);
   const p = floorGeom.attributes.position,
     shade = [];
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i),
-      z = p.getZ(i),
-      r = Math.hypot(x, z);
-    const edge = Math.max(0, RADIUS - r);
+      z = p.getZ(i);
+    const edge = Math.max(0, Math.min(HALF_WIDTH - Math.abs(x), HALF_LENGTH - Math.abs(z)));
     const contact = 0.12 * Math.exp(-edge / 0.27);
     const daylight = 0.94 + 0.054 * Math.sin(x * 0.71 - z * 0.43);
     const v = daylight - contact;
@@ -157,43 +134,27 @@ export function makeArchitecture(scene, works, textureLoader, invalidate) {
   const oak = textureLoader.load('./room/oak.webp', invalidate);
   oak.colorSpace = THREE.SRGBColorSpace;
   oak.wrapS = oak.wrapT = THREE.MirroredRepeatWrapping;
-  oak.repeat.set(9, 7);
+  oak.repeat.set(9 * 2 * HALF_WIDTH / 11, 7 * 2 * HALF_LENGTH / 11);
   oak.anisotropy = 8;
   room.add(new THREE.Mesh(floorGeom, new THREE.MeshBasicMaterial({ map: oak, vertexColors: true })));
   const ceiling = new THREE.Mesh(
-    new THREE.CircleGeometry(RADIUS + 0.06, 160),
+    new THREE.PlaneGeometry(2 * HALF_WIDTH, 2 * HALF_LENGTH),
     new THREE.MeshBasicMaterial({ color: 0xe9e8e2 }),
   );
   ceiling.rotation.x = Math.PI / 2;
   ceiling.position.y = CEILING;
   room.add(ceiling);
 
-  const skirting = new THREE.Mesh(
-    new THREE.CylinderGeometry(RADIUS - 0.004, RADIUS - 0.004, 0.043, 288, 1, true),
-    new THREE.MeshBasicMaterial({ color: 0xe4e0d8, side: THREE.DoubleSide }),
-  );
-  skirting.position.y = 0.0216;
-  room.add(skirting);
-  const rail = new THREE.Mesh(
-    new THREE.CylinderGeometry(RADIUS - 0.006, RADIUS - 0.006, 0.004, 288, 1, true),
-    new THREE.MeshBasicMaterial({ color: 0xc7c3b9, side: THREE.DoubleSide }),
-  );
-  rail.position.y = 0.043;
-  room.add(rail);
-
-  const core = wallArc(2.23, -0.36, TAU - 0.36, CEILING, true, []);
-  room.add(core);
   const pierMaterials = [0xe5e4df, 0xe9e9e3, 0xf2f1eb, 0xe5e4de, 0xe3e2dd, 0xedede7].map(
     (color) => new THREE.MeshBasicMaterial({ color }),
   );
-  // Short freestanding returns recall the entrance piers in the installation photographs.
-  const solids = [outer, core];
-  for (const a of [0.7, 2.8, 4.9]) {
-    const pier = mount(a, CEILING / 2, 2.36);
-    const plinth = box(0.82, CEILING, 0.56, pierMaterials, 0, 0, 0);
-    pier.add(plinth);
+  const core = box(0.24, CEILING, 13, pierMaterials, 0, CEILING / 2, 0);
+  solids.push(core);
+  room.add(core);
+  for (const z of [-4.6, 0, 4.6]) {
+    const pier = box(0.53, CEILING, 0.82, pierMaterials, 0, CEILING / 2, z);
     room.add(pier);
-    solids.push(plinth);
+    solids.push(pier);
     const lettering = printedCard(
       [
         ['JUAN PABLO GARZA', 25, 43, '500 58px Arial', '#232522'],
@@ -202,43 +163,13 @@ export function makeArchitecture(scene, works, textureLoader, invalidate) {
       ],
       true,
     );
-    const sign = new THREE.Mesh(
-      new THREE.PlaneGeometry(a === 0.7 ? 0.365 : 0.65, a === 0.7 ? 0.16 : 0.285),
-      new THREE.MeshBasicMaterial({ map: lettering, transparent: true, depthWrite: false }),
-    );
-    sign.rotation.y = a === 0.7 ? Math.PI / 2 : Math.PI;
-    if (a === 0.7) sign.position.set(0.414, -0.02, -0.093);
-    else sign.position.set(0, -0.02, -0.282);
-    pier.add(sign);
-  }
-  for (const [order, length] of [
-    [5, 1.78],
-    [6, 0.79],
-  ]) {
-    const surface = panelWall(order, length / 2, CEILING / 2);
-    const sectionMaterials = [
-      0xe6e5df,
-      0xe2e1db,
-      0xf1f0eb,
-      0xdbd9d4,
-      order === 5 ? 0xf0efeb : 0xe9e8e4,
-      0xe3e2dc,
-    ].map((color) => new THREE.MeshBasicMaterial({ color }));
-    const wall = box(length, CEILING, 0.92, sectionMaterials, 0, 0, -0.46);
-    surface.add(wall);
-    surface.add(
-      box(
-        length,
-        0.042,
-        0.004,
-        new THREE.MeshBasicMaterial({ color: 0xe0dcd4 }),
-        0,
-        -CEILING / 2 + 0.021,
-        0.002,
-      ),
-    );
-    room.add(surface);
-    solids.push(wall);
+    for (const side of [-1, 1]) {
+      const sign = new THREE.Mesh(new THREE.PlaneGeometry(0.65, 0.285),
+        new THREE.MeshBasicMaterial({ map: lettering, transparent: true, depthWrite: false }));
+      sign.rotation.y = side * Math.PI / 2;
+      sign.position.set(side * 0.267, -0.02, 0);
+      pier.add(sign);
+    }
   }
   const beam = [0x6f5554, 0x665251, 0x7d6360, 0x685452, 0x765e5a, 0x735c59].map(
     (color) => new THREE.MeshBasicMaterial({ color }),
@@ -246,18 +177,17 @@ export function makeArchitecture(scene, works, textureLoader, invalidate) {
   const lightWhite = new THREE.MeshBasicMaterial({ color: 0xfffef8 });
   const housing = new THREE.MeshBasicMaterial({ color: 0xc1c0b8 });
   const cable = new THREE.MeshBasicMaterial({ color: 0xa9aaa2 });
-  for (const x of [-3.35, 0, 3.35]) {
-    const length = 2 * Math.sqrt(RADIUS * RADIUS - x * x);
+  for (const x of [-2.1, 0, 2.1]) {
+    const length = 2 * HALF_LENGTH;
     room.add(
       box(0.09, 0.145, length, beam, x, CEILING - 0.075, 0),
       box(0.145, 0.025, length, beam, x, CEILING - 0.152, 0),
     );
   }
-  const crossLength = 2 * Math.sqrt(RADIUS * RADIUS - 2.35 * 2.35) + 0.1;
+  const crossLength = 2 * HALF_WIDTH;
   room.add(box(crossLength, 0.085, 0.095, beam, 0, CEILING - 0.042, -2.35));
-  for (const x of [-3.28, 0, 3.28]) {
-    for (const z of [-3.05, -1.01, 1.01, 3.05]) {
-      if (Math.hypot(x, z) > RADIUS - 0.65) continue;
+  for (const x of [-2.1, 2.1]) {
+    for (const z of [-8, -4, 0, 4, 8]) {
       const length = 1.64;
       room.add(
         box(0.037, 0.036, length, housing, x + 0.29, CEILING - 0.245, z),

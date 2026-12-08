@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { animalPanelMount, artworkLabel, mount, RADIUS, wallPatch } from './architecture.js';
+import { artworkLabel, mount, wallPatch } from './architecture.js';
 
 function canvasOf(image, width, height) {
   const canvas = document.createElement('canvas');
@@ -166,9 +166,9 @@ export function installWorks(scene, works, murals, renderer, onChange) {
   };
 
   for (const work of works) {
-    const group = work.panel ? animalPanelMount(work) : mount(work.angle, work.center);
+    const group = mount(work.angle, work.center);
     const { width: w, height: h, depth: d } = work;
-    const lift = work.panel ? 0.004 : RADIUS - Math.sqrt(RADIUS * RADIUS - w * w * 0.25) + 0.004;
+    const lift = 0.004;
     scene.add(group);
     const relief = new THREE.Group();
     group.add(relief);
