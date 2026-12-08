@@ -10,7 +10,11 @@
       1671
     ],
     "splatCount": 184123,
-    "width": 0.6501079913606912
+    "width": 0.6501079913606912,
+    "tripo": {
+      "walk": "./models/tripo/03.glb",
+      "detail": "./models/tripo/03-detail.glb"
+    }
   },
   "04": {
     "depth": 0.27,
@@ -26,7 +30,10 @@
     "width": 0.3521819299323909
   },
   "08": {
-    "tripo": { "walk": "./models/tripo/08.glb", "detail": "./models/tripo/08-detail.glb" },
+    "tripo": {
+      "walk": "./models/tripo/08.glb",
+      "detail": "./models/tripo/08-detail.glb"
+    },
     "depth": 0.112903,
     "depthEstimated": false,
     "height": 1,
