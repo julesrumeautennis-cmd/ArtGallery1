@@ -73,7 +73,9 @@ test('animal panels and murals resolve to the correct models, textures and artwo
 });
 
 test('Tripo walk and detail models contain geometry and embedded PBR textures', () => {
-  for (const { tripo } of Object.values(models).filter(model => model.tripo)) {
+  for (const [id, { tripo }] of Object.entries(models)) {
+    assert.ok(tripo?.walk && tripo.detail, id);
+    assert.notEqual(tripo.walk, tripo.detail, id);
     for (const path of [tripo.walk, tripo.detail]) {
       const glb = read(path);
       assert.equal(glb.toString('ascii', 0, 4), 'glTF', path);
@@ -82,6 +84,7 @@ test('Tripo walk and detail models contain geometry and embedded PBR textures', 
       const material = model.materials[model.meshes[0].primitives[0].material];
       assert.ok(material.pbrMetallicRoughness.baseColorTexture, path);
       assert.ok(material.normalTexture, path);
+      assert.ok(material.pbrMetallicRoughness.metallicRoughnessTexture, path);
       assert.ok(model.images.every(image => Number.isInteger(image.bufferView)), path);
     }
   }

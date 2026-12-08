@@ -261,6 +261,11 @@
       1556
     ],
     "splatCount": 297793,
-    "width": 0.7160603371783496
+    "width": 0.7160603371783496,
+    "tripo": {
+      "walk": "./models/tripo/27.glb",
+      "detail": "./models/tripo/27-detail.glb",
+      "yawDegrees": -95
+    }
   }
 }
