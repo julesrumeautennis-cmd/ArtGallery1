@@ -43,14 +43,27 @@ export function installWorks(scene, works, murals, renderer, onChange) {
   let serial = 0,
     busy = 0,
     desired = new Set(),
-    sparkStart = null;
+    sparkStart = null,
+    spark = null;
+  function syncSurfaces() {
+    for (const rec of records) {
+      if (!rec.gaussian) continue;
+      // Loading the SPZ finishes before its first sorted frame is on the GPU.
+      const drawn = rec.gaussian.visible && spark.activeSplats > 0 &&
+        spark.display.mapping.some(entry => entry.node === rec.gaussian && entry.count > 0);
+      rec.relief.visible = !drawn;
+    }
+  }
   const useSpark = async () => {
     if (!sparkStart)
       sparkStart = import('@sparkjsdev/spark').then((mod) => {
-        const spark = new mod.SparkRenderer({
+        spark = new mod.SparkRenderer({
           renderer,
           enableLod: false,
-          onDirty: onChange,
+          onDirty: () => {
+            if (spark) syncSurfaces();
+            onChange();
+          },
           minSortIntervalMs: simplify ? 36 : 16,
         });
         scene.add(spark);
@@ -164,7 +177,7 @@ export function installWorks(scene, works, murals, renderer, onChange) {
           rec.group.add(mesh);
           rec.status = 'ready';
           mesh.visible = desired.has(rec);
-          rec.relief.visible = !mesh.visible;
+          syncSurfaces();
         });
       })
       .catch((error) => {
@@ -224,10 +237,11 @@ export function installWorks(scene, works, murals, renderer, onChange) {
       if (r.card) r.card.visible = r.work.id !== focus;
       if (r.gaussian) {
         r.gaussian.visible = desired.has(r);
-        r.relief.visible = !r.gaussian.visible;
+        if (!r.gaussian.visible) r.relief.visible = true;
       }
       if (desired.has(r)) r.last = ++serial;
     }
+    if (spark) syncSurfaces();
     schedule();
   }
   function visibleIntersection(hit) {
