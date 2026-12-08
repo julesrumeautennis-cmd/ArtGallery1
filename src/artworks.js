@@ -310,7 +310,7 @@ export function installWorks(scene, works, murals, renderer, onChange) {
           score:
             focus === r.work.id
               ? -100
-              : shown && distance < 8.4
+              : shown && distance < 3.6
                 ? distance + Math.abs(v.x) * 0.25
                 : Infinity,
         };

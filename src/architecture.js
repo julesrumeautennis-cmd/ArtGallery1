@@ -1,30 +1,28 @@
 import * as THREE from 'three';
 
 const CEILING = 3.17;
-const HALF_WIDTH = 3.25;
-const HALF_LENGTH = 10;
-const RUN = 14;
-const STRAIGHT = 2.8;
-const TRACK = 1.45;
-
-// Each half lap follows one long wall and then rounds the end of the partition.
-function leg(angle) {
-  const phase = THREE.MathUtils.euclideanModulo(angle + 0.60, 2 * Math.PI);
-  return { t: phase % Math.PI, side: phase < Math.PI ? 1 : -1 };
-}
+const OUTER = 5.8;
+const INNER = 1.65;
+const TRACK = 3.5;
+const TAU = Math.PI * 2;
+// Place the joins between groups of works, keeping the animal frieze on one face.
+const joins = [-0.27, 0.39, 0.72, 1.27, 1.94, 2.45, 3.14, 3.85, 4.58, 5.05, 5.52, TAU - 0.27];
+const faces = joins.slice(1).map((end, i) => {
+  const start = joins[i], mid = (start + end) / 2, half = (end - start) / 2;
+  return { end, mid, half };
+});
 
 export function walkPoint(angle, out) {
-  const { t, side } = leg(angle);
-  if (t <= STRAIGHT) return out.set(side * TRACK, 1.51, side * (RUN / 2 - RUN * t / STRAIGHT));
-  const turn = Math.PI * (t - STRAIGHT) / (Math.PI - STRAIGHT);
-  return out.set(side * TRACK * Math.cos(turn), 1.51, -side * (RUN / 2 + TRACK * Math.sin(turn)));
+  return out.set(TRACK * Math.cos(angle), 1.51, -TRACK * Math.sin(angle));
 }
 
 export function mount(angle, height) {
-  const { t, side } = leg(angle);
+  const phase = THREE.MathUtils.euclideanModulo(angle - joins[0], TAU) + joins[0];
+  const face = faces.find(f => phase < f.end) ?? faces[0];
+  const radius = OUTER * Math.cos(face.half) / Math.cos(phase - face.mid);
   const group = new THREE.Group();
-  group.position.set(side * HALF_WIDTH, height, side * (RUN / 2 - RUN * t / STRAIGHT));
-  group.rotation.y = -side * Math.PI / 2;
+  group.position.set(radius * Math.cos(phase), height, -radius * Math.sin(phase));
+  group.rotation.y = face.mid - Math.PI / 2;
   return group;
 }
 
@@ -112,19 +110,23 @@ export function makeArchitecture(scene, works, textureLoader, invalidate) {
   const room = new THREE.Group();
   scene.add(room);
   const solids = [];
-  for (const side of [-1, 1]) {
-    solids.push(wall(HALF_LENGTH * 2, -side * Math.PI / 2, side * HALF_WIDTH, 0, works));
-    solids.push(wall(HALF_WIDTH * 2, side > 0 ? Math.PI : 0, 0, side * HALF_LENGTH, []));
+  for (const { mid, half } of faces) {
+    for (const radius of [INNER, OUTER]) {
+      const apothem = radius * Math.cos(half);
+      const yaw = mid + (radius === INNER ? Math.PI / 2 : -Math.PI / 2);
+      solids.push(wall(2 * radius * Math.sin(half), yaw, apothem * Math.cos(mid),
+        -apothem * Math.sin(mid), radius === OUTER ? works : []));
+    }
   }
   room.add(...solids);
-  const floorGeom = new THREE.PlaneGeometry(2 * HALF_WIDTH, 2 * HALF_LENGTH, 70, 180);
+  const floorGeom = new THREE.PlaneGeometry(2 * OUTER, 2 * OUTER, 110, 110);
   floorGeom.rotateX(-Math.PI / 2);
   const p = floorGeom.attributes.position,
     shade = [];
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i),
       z = p.getZ(i);
-    const edge = Math.max(0, Math.min(HALF_WIDTH - Math.abs(x), HALF_LENGTH - Math.abs(z)));
+    const edge = Math.max(0, Math.min(OUTER - Math.hypot(x, z), Math.hypot(x, z) - INNER));
     const contact = 0.12 * Math.exp(-edge / 0.27);
     const daylight = 0.94 + 0.054 * Math.sin(x * 0.71 - z * 0.43);
     const v = daylight - contact;
@@ -134,11 +136,11 @@ export function makeArchitecture(scene, works, textureLoader, invalidate) {
   const oak = textureLoader.load('./room/oak.webp', invalidate);
   oak.colorSpace = THREE.SRGBColorSpace;
   oak.wrapS = oak.wrapT = THREE.MirroredRepeatWrapping;
-  oak.repeat.set(9 * 2 * HALF_WIDTH / 11, 7 * 2 * HALF_LENGTH / 11);
+  oak.repeat.set(9 * 2 * OUTER / 11, 7 * 2 * OUTER / 11);
   oak.anisotropy = 8;
   room.add(new THREE.Mesh(floorGeom, new THREE.MeshBasicMaterial({ map: oak, vertexColors: true })));
   const ceiling = new THREE.Mesh(
-    new THREE.PlaneGeometry(2 * HALF_WIDTH, 2 * HALF_LENGTH),
+    new THREE.PlaneGeometry(2 * OUTER, 2 * OUTER),
     new THREE.MeshBasicMaterial({ color: 0xe9e8e2 }),
   );
   ceiling.rotation.x = Math.PI / 2;
@@ -148,14 +150,7 @@ export function makeArchitecture(scene, works, textureLoader, invalidate) {
   const pierMaterials = [0xe5e4df, 0xe9e9e3, 0xf2f1eb, 0xe5e4de, 0xe3e2dd, 0xedede7].map(
     (color) => new THREE.MeshBasicMaterial({ color }),
   );
-  const core = box(0.24, CEILING, 13, pierMaterials, 0, CEILING / 2, 0);
-  solids.push(core);
-  room.add(core);
-  for (const z of [-4.6, 0, 4.6]) {
-    const pier = box(0.53, CEILING, 0.82, pierMaterials, 0, CEILING / 2, z);
-    room.add(pier);
-    solids.push(pier);
-    const lettering = printedCard(
+  const lettering = printedCard(
       [
         ['JUAN PABLO GARZA', 25, 43, '500 58px Arial', '#232522'],
         ['The Door, the Table,', 25, 118, 'italic 62px Georgia', '#2b2c27'],
@@ -163,13 +158,19 @@ export function makeArchitecture(scene, works, textureLoader, invalidate) {
       ],
       true,
     );
-    for (const side of [-1, 1]) {
-      const sign = new THREE.Mesh(new THREE.PlaneGeometry(0.65, 0.285),
-        new THREE.MeshBasicMaterial({ map: lettering, transparent: true, depthWrite: false }));
-      sign.rotation.y = side * Math.PI / 2;
-      sign.position.set(side * 0.267, -0.02, 0);
-      pier.add(sign);
-    }
+  const signMaterial = new THREE.MeshBasicMaterial({ map: lettering, transparent: true, depthWrite: false });
+  const yellow = new THREE.MeshBasicMaterial({ color: 0xf6c744 });
+  for (const [index, angle] of [0.55, 1.9, 3.42, 5.03].entries()) {
+    const fin = new THREE.Group();
+    fin.rotation.y = angle;
+    const radius = INNER + 0.36;
+    fin.position.set(radius * Math.cos(angle), CEILING / 2, -radius * Math.sin(angle));
+    const pier = box(1.15, CEILING, 0.19, index === 1 ? yellow : pierMaterials, 0, 0, 0);
+    const sign = new THREE.Mesh(new THREE.PlaneGeometry(0.88, 0.39), signMaterial);
+    sign.position.set(0.08, -0.01, 0.097);
+    fin.add(pier, sign);
+    solids.push(pier);
+    room.add(fin);
   }
   const beam = [0x6f5554, 0x665251, 0x7d6360, 0x685452, 0x765e5a, 0x735c59].map(
     (color) => new THREE.MeshBasicMaterial({ color }),
@@ -177,24 +178,21 @@ export function makeArchitecture(scene, works, textureLoader, invalidate) {
   const lightWhite = new THREE.MeshBasicMaterial({ color: 0xfffef8 });
   const housing = new THREE.MeshBasicMaterial({ color: 0xc1c0b8 });
   const cable = new THREE.MeshBasicMaterial({ color: 0xa9aaa2 });
-  for (const x of [-2.1, 0, 2.1]) {
-    const length = 2 * HALF_LENGTH;
-    room.add(
-      box(0.09, 0.145, length, beam, x, CEILING - 0.075, 0),
-      box(0.145, 0.025, length, beam, x, CEILING - 0.152, 0),
-    );
+  for (const z of [-4.2, 0, 4.2]) {
+    room.add(box(2 * OUTER, 0.19, 0.13, beam, 0, CEILING - 0.096, z),
+      box(2 * OUTER, 0.024, 0.18, beam, 0, CEILING - 0.2, z));
   }
-  const crossLength = 2 * HALF_WIDTH;
-  room.add(box(crossLength, 0.085, 0.095, beam, 0, CEILING - 0.042, -2.35));
-  for (const x of [-2.1, 2.1]) {
-    for (const z of [-8, -4, 0, 4, 8]) {
-      const length = 1.64;
-      room.add(
-        box(0.037, 0.036, length, housing, x + 0.29, CEILING - 0.245, z),
-        box(0.032, 0.009, length - 0.02, lightWhite, x + 0.29, CEILING - 0.268, z),
-      );
-      for (const end of [-0.6, 0.6])
-        room.add(box(0.006, 0.22, 0.006, cable, x + 0.29, CEILING - 0.11, z + end));
+  for (const x of [-3.4, 3.4]) {
+    room.add(box(0.13, 0.15, 2 * OUTER, beam, x, CEILING - 0.076, 0));
+  }
+  for (const z of [-4.85, -3.25, -1.62, 0, 1.62, 3.25, 4.85]) {
+    for (const x of [-3.6, -1.2, 1.2, 3.6]) {
+      if (Math.hypot(x, z) > OUTER + 0.25) continue;
+      room.add(box(2.12, 0.044, 0.059, housing, x, CEILING - 0.32, z),
+        box(2.10, 0.032, 0.061, lightWhite, x, CEILING - 0.349, z));
+      for (const end of [-0.84, 0.84]) {
+        room.add(box(0.008, 0.30, 0.008, cable, x + end, CEILING - 0.15, z));
+      }
     }
   }
   // Neutral illumination for the textured GLBs; the Gaussian colours already include lighting.
