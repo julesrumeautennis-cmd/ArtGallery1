@@ -47,8 +47,9 @@ function composeCatalogue(catalogue, models, installation) {
     return {
       ...w,
       height,
-      width: height * model.width,
-      depth: height * model.depth,
+      tripo: model.tripo,
+      width: model.tripo && w.inches?.[1] ? w.inches[1] * 0.0254 : height * model.width,
+      depth: model.tripo && w.inches?.[2] ? w.inches[2] * 0.0254 : height * model.depth,
       photo: albumPhoto(w.id),
       thumb: './photos/thumbnails/' + w.id + '.webp',
       views: w.views.map(albumPhoto),

@@ -26,6 +26,7 @@
     "width": 0.3521819299323909
   },
   "08": {
+    "tripo": { "walk": "./models/tripo/08.glb", "detail": "./models/tripo/08-detail.glb" },
     "depth": 0.112903,
     "depthEstimated": false,
     "height": 1,

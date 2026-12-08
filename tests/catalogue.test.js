@@ -71,3 +71,18 @@ test('animal panels and murals resolve to the correct models, textures and artwo
     checkWebP(mural.texture);
   }
 });
+
+test('Tripo walk and detail models contain geometry and embedded PBR textures', () => {
+  for (const { tripo } of Object.values(models).filter(model => model.tripo)) {
+    for (const path of [tripo.walk, tripo.detail]) {
+      const glb = read(path);
+      assert.equal(glb.toString('ascii', 0, 4), 'glTF', path);
+      assert.equal(glb.readUInt32LE(8), glb.length, path);
+      const model = JSON.parse(glb.toString('utf8', 20, 20 + glb.readUInt32LE(12)));
+      const material = model.materials[model.meshes[0].primitives[0].material];
+      assert.ok(material.pbrMetallicRoughness.baseColorTexture, path);
+      assert.ok(material.normalTexture, path);
+      assert.ok(model.images.every(image => Number.isInteger(image.bufferView)), path);
+    }
+  }
+});
